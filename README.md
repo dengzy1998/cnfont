@@ -1,0 +1,212 @@
+# cnfont
+
+**Your Chinese webfont is 10 MB. Ship 30 KB instead.**
+
+One command to subset a Chinese webfont for the characters your website uses.
+中文字体子集化，一条命令。只保留网站需要的字，生成字体和可直接使用的 CSS。
+
+**Measured 2026-11-27 on Noto Sans CJK Regular (SC face), using fontTools
+subsetting** (supplied benchmark results):
+
+| Character set | Original size | Subset size | Reduction |
+| --- | ---: | ---: | ---: |
+| Full GB2312 level-1 preset (3,758 chars in measured input) | 19,484,784 bytes | 1,280,040 bytes | 93.4% smaller |
+| A single real document's charset (152 chars) | 19,484,784 bytes | 28,404 bytes | 99.85% smaller |
+
+The benchmark input count is distinct from the bundled `gb2312-1` preset's
+3,755 hanzi. Actual sizes depend on the font version, requested characters, and
+output format. cnfont prints the actual sizes and savings for every run.
+
+## Install
+
+Requires Python 3.9 or newer.
+
+```sh
+pip install cnfont
+```
+
+The runtime dependency is `fonttools[woff]`, including Brotli for WOFF2 output.
+Check that your font's license permits subsetting and web embedding. cnfont's MIT
+license does not replace the license of your input font.
+
+## Quickstart
+
+Keep a literal set of characters:
+
+```sh
+cnfont subset NotoSansSC.ttf --text "网站要用的文字" -o out/
+```
+
+Collect characters from a project and individual files:
+
+```sh
+cnfont subset font.ttf --from src/ page.html notes.txt -o out/
+```
+
+Use a built-in character set:
+
+```sh
+cnfont subset font.ttf --preset gb2312-1 -o out/
+```
+
+Each run writes `INPUT-subset.woff2` and `font.css` to the target directory and
+prints a report to the terminal. Place the two files together on your server,
+load `font.css`, and apply the family named in it:
+
+```html
+<link rel="stylesheet" href="out/font.css">
+```
+
+```css
+body { font-family: "Noto Sans SC", sans-serif; }
+```
+
+The default family comes from the input font's typographic family name (name ID
+16), falling back to the legacy family name (ID 1), then the input filename stem.
+Use the actual family in your generated CSS when it differs from this example.
+
+### Combine sources and control output
+
+`--text`, `--from`, and `--preset` form a union and may each be repeated.
+Characters are deduplicated in first-seen order: literal text, source files,
+then presets. Recursive file discovery is sorted for reproducibility.
+
+```sh
+cnfont subset font.ttf --text "品牌名" --from src/ --preset symbols \
+  --format woff2 --css-name "Site Chinese" --output-name site-cn -o out/
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--text TEXT` | Literal Unicode text; repeat to add more text. |
+| `--from PATH [PATH ...]` | Files and recursively scanned directories. |
+| `--preset NAME` | Add a bundled character set; repeat to combine sets. |
+| `-o DIR`, `--output DIR` | Required output directory; created if necessary. |
+| `--format woff2\|ttf\|woff` | Output format; defaults to `woff2`. |
+| `--font-index N` | Zero-based TTC face index; defaults to `0`. |
+| `--css-name FAMILY` | Override the CSS family name; leaves font naming metadata intact. |
+| `--output-name STEM` | Output filename stem without a directory or extension. |
+| `--fail-on-missing` | Fail before writing output if any requested character is absent. |
+
+`font.css` contains a relative `@font-face` URL, the appropriate format hint, and
+`font-display: swap`. Reusing an output directory replaces files with the same
+names; use separate directories for separate families. cnfont refuses to
+overwrite the input font. No `unicode-range` splitting is performed.
+
+Supported source extensions are `.txt`, `.md`, `.html`, `.htm`, `.css`, `.js`,
+`.json`, and `.vue`, case-insensitively. Other extensions are ignored, including
+when passed explicitly. Text is decoded as UTF-8 (an optional BOM is removed),
+with strict GB18030 fallback. Missing or unreadable sources are errors.
+
+For HTML/HTM files, tags, attributes, and comments are removed and character
+entities decoded. Content inside script/style elements remains character data.
+Other formats, including Vue, are collected as plain text, without a JavaScript,
+CSS, Markdown, or template parser. Unicode category `Cc` control characters,
+including newlines, tabs, and carriage returns, are ignored in all collection
+paths (`--text` and `--from`). Regular spaces and other non-control whitespace
+are preserved. Collection is conservative:
+review the report when collecting a whole project, and use a smaller literal set
+for a hand-curated page.
+
+## Which preset should I use?
+
+| Preset | Characters | Use it for |
+| --- | ---: | --- |
+| `gb2312-1` | 3,755 | Common simplified Chinese hanzi when page text is not known in advance. |
+| `gb2312-2` | 6,763 | Level 1 plus level 2 hanzi, for broader simplified Chinese coverage. |
+| `symbols` | 176 | CJK punctuation, full-width forms, and common Chinese punctuation. |
+
+The hanzi presets contain hanzi only: combine with `--preset symbols` and
+`--text "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"`
+if the same font should also supply punctuation, Latin letters, and digits.
+These presets do not guarantee coverage of traditional Chinese, personal names,
+or rare ideographs. For known page content, `--text` or `--from` usually yields a
+smaller font.
+
+**Provenance:** the committed UTF-8 hanzi data is generated from Python's GB2312
+codec, using lead bytes B0–D7 for level 1 and D8–F7 for level 2, and trail bytes
+A1–FE, skipping unassigned pairs. `symbols` is the explicit Unicode ranges
+U+3000–U+303F and U+FF00–U+FF65 plus punctuation enumerated in the generator.
+Regenerate all three files deterministically with:
+
+```sh
+python tools/make_presets.py
+```
+
+## Report & missing glyphs
+
+An **illustrative** report (not a benchmark):
+
+```text
+Size: 10,000,000 bytes → 30,000 bytes (99.70% smaller)
+Glyphs kept: 181 / 65000
+Requested chars: 180; present: 179; missing: 1
+Missing chars: '龙' (U+9F99)
+Font: out/font-subset.woff2
+CSS: out/font.css
+```
+
+Savings are `(original bytes - subset bytes) / original bytes × 100`; a negative
+number means the output grew. Sizes include container/compression overhead, so a
+tiny input may not shrink. For TTC input, original size is the complete
+collection's file size, while glyph totals refer to the selected face.
+
+Requested characters are unique Unicode code points. Present + missing always
+equals requested. Glyph counts are different: `.notdef`, composite components,
+and layout-dependent glyphs can add glyphs without adding characters. Missing
+characters are listed with Unicode code points; lists longer than 20 show the
+first 20 and the total count. Their glyphs are not synthesized. Browser fallback
+fonts may render them, but they are absent from the emitted subset.
+
+By default missing characters are a warning in the report and the command exits
+`0`. Use `--fail-on-missing` for CI: it exits `1` and writes no new font or CSS
+when characters are missing. Other expected errors also exit `1` with a concise
+`cnfont: ...` diagnostic on stderr; argparse usage errors exit `2`.
+
+### Subsetting choices
+
+cnfont calls fontTools' `TTFont`, `Options`, and `Subsetter` APIs directly.
+It keeps the default `.notdef` glyph but drops its outline, and keeps the default
+composite/layout glyph closure. Layout features are limited to `kern`, `liga`,
+`clig`, `ccmp`, `locl`, `mark`, `mkmk`, `rlig`, `rvrn`, `vert`, and `vrt2`:
+common kerning, ligatures, composition, localized forms, required shaping, and
+CJK vertical alternates. Other optional stylistic features may be removed.
+Other fontTools subsetting defaults are retained. Test the resulting font in its
+intended browser, especially for mixed scripts or typography that uses optional
+features.
+
+Outline TTF/OTF, TTC faces, and WOFF/WOFF2 inputs are supported. `--format ttf`
+emits an uncompressed sfnt: TrueType outlines remain TrueType, while CFF outlines
+remain OpenType (`OTTO`), with an `opentype` CSS format hint. The `.ttf` extension
+follows the requested format; no outline conversion is attempted.
+
+## Testing
+
+<!-- TESTS: 135 passed -->
+
+From a checkout, install dependencies and run the full suite:
+
+```sh
+python -m pip install -e '.[test]'
+pytest
+```
+
+`tests/conftest.py` adds `src` to `sys.path`, so installing cnfont itself is
+optional if pytest and `fonttools[woff]` are already available. Tests generate
+synthetic fonts with `FontBuilder`, including a real two-face TTC, and need no
+system fonts or network access. They cover collection, encodings, preset
+regeneration, output round trips for TTF/WOFF/WOFF2, CSS, report math, missing
+characters, and CLI subprocess behavior. No real TTC I/O tests are skipped.
+For isolated distro test environments, the test bootstrap can also reuse an
+already-installed system Brotli extension if the venv lacks it; compression
+tests still run against the real encoder and decoder.
+
+## Roadmap
+
+- Dedicated variable font workflows and validation.
+- Automatic `unicode-range` splitting for large character sets.
+- A web UI for previewing subsets and missing glyphs.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

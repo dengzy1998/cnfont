@@ -11,7 +11,7 @@ subsetting** (supplied benchmark results):
 | Character set | Original size | Subset size | Reduction |
 | --- | ---: | ---: | ---: |
 | Full GB2312 level-1 preset (3,758 chars in measured input) | 19,484,784 bytes | 1,280,040 bytes | 93.4% smaller |
-| A single real document's charset (152 chars) | 19,484,784 bytes | 28,404 bytes | 99.85% smaller |
+| A single real document's charset (152 chars) | 19,484,784 bytes | 45,352 bytes | 99.77% smaller |
 
 The benchmark input count is distinct from the bundled `gb2312-1` preset's
 3,755 hanzi. Actual sizes depend on the font version, requested characters, and

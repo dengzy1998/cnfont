@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from fontTools.ttLib import TTFont
 
-from cnfont.charset import collect_files, read_text, unique_characters
+from cnfont.charset import collect_files, read_text, strip_html, unique_characters
 from cnfont.errors import CnfontError
 from cnfont.subsetter import load_font, make_css, subset_font
 
@@ -308,3 +308,17 @@ def test_metadata_budget_is_independent_of_table_sizes(tmp_path, magic, offset):
 def test_reserved_windows_device_stems_rejected(font_path, tmp_path, stem):
     with pytest.raises(CnfontError, match='reserved Windows'):
         subset_font(font_path, '中', tmp_path / 'out', output_name=stem)
+
+
+@pytest.mark.parametrize('seed', range(74))
+def test_seeded_malformed_html_and_unicode_collection_is_stable(seed):
+    alphabet = '<>/!="\'&;#x0123中𠀀😀\u0301\u200d\u00a0\n'
+    rng = random.Random(seed)
+    source = ''.join(rng.choice(alphabet) for _ in range(rng.randrange(0, 600)))
+    first = strip_html(source)
+    second = strip_html(source)
+    assert first == second
+    collected = unique_characters(first)
+    assert unique_characters(collected) == collected
+    assert all(0xD800 > ord(char) or ord(char) > 0xDFFF for char in collected)
+    collected.encode('utf-8')

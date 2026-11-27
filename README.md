@@ -25,7 +25,7 @@ Requires Python 3.9 or newer.
 pip install cnfont
 ```
 
-Runtime dependencies are `fonttools[woff]` and `brotli>=1.2.1` for bounded WOFF2 validation and compression.
+Runtime dependencies are `fonttools[woff]>=4.40` and `brotli>=1.2.1` for bounded WOFF2 validation and compression. The project declares minimum compatible versions rather than pinning versions, as expected for an installable library; release environments should resolve and review current versions before building.
 Check that your font's license permits subsetting and web embedding. cnfont's MIT
 license does not replace the license of your input font.
 
@@ -182,7 +182,7 @@ follows the requested format; no outline conversion is attempted.
 
 ## Testing
 
-<!-- TESTS: 135 passed -->
+<!-- TESTS: 319 cases -->
 
 From a checkout, install dependencies and run the full suite:
 
@@ -196,7 +196,8 @@ optional if pytest and `fonttools[woff]` are already available. Tests generate
 synthetic fonts with `FontBuilder`, including a real two-face TTC, and need no
 system fonts or network access. They cover collection, encodings, preset
 regeneration, output round trips for TTF/WOFF/WOFF2, CSS, report math, missing
-characters, and CLI subprocess behavior. No real TTC I/O tests are skipped.
+characters, CLI subprocess behavior, and seeded malformed HTML/Unicode inputs.
+No real TTC I/O tests are skipped.
 For isolated distro test environments, the test bootstrap can also reuse an
 already-installed system Brotli extension if the venv lacks it; compression
 tests still run against the real encoder and decoder.

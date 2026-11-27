@@ -41,6 +41,18 @@ def strip_html(text: str) -> str:
     return "".join(parser.parts)
 
 
+def _read_bounded(stream, limit: int) -> bytes:
+    """Read through EOF or limit+1 without reserving the full input budget."""
+    parts, remaining = [], limit + 1
+    while remaining > 0:
+        part = stream.read(min(64 * 1024, remaining))
+        if not part:
+            break
+        parts.append(part)
+        remaining -= len(part)
+    return b"".join(parts)
+
+
 def read_text(path: PathLike, limit: int = MAX_TEXT_BYTES, *, _dir_fd=None) -> str:
     """Read UTF-8 (including BOM) or fall back to strict GB18030 decoding."""
     source = Path(path)
@@ -55,7 +67,7 @@ def read_text(path: PathLike, limit: int = MAX_TEXT_BYTES, *, _dir_fd=None) -> s
                 raise CnfontError(f"source must be a regular file: {source}")
             if info.st_size > limit:
                 raise CnfontError(f"source exceeds size limit: {source}")
-            data = stream.read(limit + 1)
+            data = _read_bounded(stream, limit)
             if len(data) > limit:
                 raise CnfontError(f"source exceeds size limit: {source}")
     except OSError as exc:

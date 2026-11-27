@@ -138,15 +138,15 @@ def test_unsupported_outline_flavour(font_path, monkeypatch):
     mock_font.close.assert_called_once()
 
 
-def test_font_index_forwarded_to_fonttools(font_path, monkeypatch):
-    real_font = TTFont(font_path)
+def test_font_index_forwarded_to_fonttools(ttc_path, monkeypatch):
+    real_font = TTFont(ttc_path, fontNumber=1)
     mock = Mock(return_value=real_font)
     monkeypatch.setattr("cnfont.subsetter.TTFont", mock)
-    font = load_font(font_path, font_index=3)
+    font = load_font(ttc_path, font_index=1)
     try:
         assert mock.call_count == 1
-        assert mock.call_args.kwargs == {"fontNumber": 3}
-        assert mock.call_args.args[0].getvalue() == font_path.read_bytes()
+        assert mock.call_args.kwargs == {"fontNumber": 1}
+        assert mock.call_args.args[0].getvalue() == ttc_path.read_bytes()
     finally:
         font.close()
 

@@ -15,7 +15,7 @@ from unicodedata import category
 from fontTools import subset
 from fontTools.ttLib import TTFont, TTLibError
 
-from .charset import PathLike, unique_characters
+from .charset import PathLike, _read_bounded, unique_characters
 from .errors import CnfontError
 from .report import SubsetReport, describe_missing
 
@@ -133,9 +133,11 @@ def load_font(path: PathLike, font_index: int = 0) -> TTFont:
                 raise CnfontError("font input must be a regular file")
             if info.st_size > MAX_FONT_BYTES:
                 raise CnfontError("font exceeds size limit")
-            data = stream.read(MAX_FONT_BYTES + 1)
+            data = _read_bounded(stream, MAX_FONT_BYTES)
             if len(data) > MAX_FONT_BYTES:
                 raise CnfontError("font exceeds size limit")
+        if data[:4] != b"ttcf" and font_index != 0:
+            raise CnfontError("font index must be zero for a noncollection font")
         _check_font_size(data)
         font = TTFont(BytesIO(data), fontNumber=font_index)
     except FONT_ERRORS as exc:

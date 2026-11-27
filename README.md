@@ -102,7 +102,8 @@ For HTML/HTM files, tags, attributes, and comments are removed and character
 entities decoded. Content inside script/style elements remains character data.
 Other formats, including Vue, are collected as plain text, without a JavaScript,
 CSS, Markdown, or template parser. Unicode category `Cc` control characters,
-including newlines, tabs, and carriage returns, are ignored in all collection
+including newlines, tabs, and carriage returns, and unpaired surrogates
+(category `Cs`) are ignored in all collection
 paths (`--text` and `--from`). Regular spaces and other non-control whitespace
 are preserved. Collection is conservative:
 review the report when collecting a whole project, and use a smaller literal set
@@ -192,12 +193,14 @@ print(report.present, report.missing, report.percent_saved)
 
 `subset_font` returns an immutable `SubsetReport`. Characters are deduplicated
 and controls/surrogates removed. `font_index` must be a nonnegative integer
-(booleans are rejected). Expected font and output failures raise `CnfontError`.
+(booleans are rejected). Noncollection fonts require index `0`; a nonzero index
+is an error rather than an ignored selection. Expected font and output failures
+raise `CnfontError`.
 The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 449 cases -->
+<!-- TESTS: 597 cases -->
 
 From a checkout, install dependencies and run the full suite:
 
@@ -239,7 +242,7 @@ directories, 16 MiB per text file, and 64 MiB of decoded UTF-8 text in total.
 Named pipes and devices are rejected. Unicode controls and unpaired surrogates
 are excluded from the charset.
 
-Fonts are read once into a bounded snapshot (128 MiB maximum) before validation
+Fonts are read in bounded 64 KiB chunks into a snapshot (128 MiB maximum) before validation
 and parsing. Compressed font directories are checked against a 256 MiB expanded
 table budget and 10 MiB metadata budget. WOFF zlib and WOFF2 Brotli streams are
 validated with bounded decoders, including checks against falsely declared
@@ -258,3 +261,13 @@ replace process isolation when operating a service for hostile uploads.
 
 See [ROUND4_REVIEW.md](ROUND4_REVIEW.md) for API findings, dependency audit
 limits, large-input profiling, and verification evidence.
+
+## Round 5 review and benchmarks
+
+See [ROUND5_REVIEW.md](ROUND5_REVIEW.md) for fixes, API compatibility, dependency
+review and performance results. Run `python tools/benchmark.py` from a checkout
+to emit JSON with three timing samples, their median, a separate cProfile run,
+and a separate tracemalloc peak. Timing is descriptive, with no machine-specific
+pass/fail threshold. Python allocation peaks exclude native codec memory.
+Pass a licensed local font path to also benchmark real WOFF2 subsetting:
+`python tools/benchmark.py /path/to/font.ttc`.

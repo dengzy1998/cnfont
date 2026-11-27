@@ -1,0 +1,83 @@
+{
+  "python": "3.12.3",
+  "results": [
+    {
+      "workload": "charset deduplication",
+      "size": 2000000,
+      "seconds": [
+        0.11236235299998043,
+        0.10955316999991283,
+        0.11188599900003737
+      ],
+      "median_seconds": 0.11188599900003737,
+      "python_peak_bytes": 1123,
+      "result_size": 8,
+      "profile": "         22 function calls in 0.139 seconds\n\n   Ordered by: cumulative time\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    0.139    0.139 benchmark.py:47(<lambda>)\n        1    0.000    0.000    0.139    0.139 charset.py:20(unique_characters)\n        1    0.138    0.138    0.138    0.138 {built-in method fromkeys}\n        1    0.000    0.000    0.000    0.000 {method 'join' of 'str' objects}\n        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}\n        9    0.000    0.000    0.000    0.000 charset.py:22(<genexpr>)\n        8    0.000    0.000    0.000    0.000 {built-in method unicodedata.category}\n\n\n"
+    },
+    {
+      "workload": "charset deduplication",
+      "size": 4000000,
+      "seconds": [
+        0.2869953220000525,
+        0.3325748620000013,
+        0.3454341030000023
+      ],
+      "median_seconds": 0.3325748620000013,
+      "python_peak_bytes": 1123,
+      "result_size": 8,
+      "profile": "         22 function calls in 0.410 seconds\n\n   Ordered by: cumulative time\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    0.410    0.410 benchmark.py:47(<lambda>)\n        1    0.000    0.000    0.410    0.410 charset.py:20(unique_characters)\n        1    0.410    0.410    0.410    0.410 {built-in method fromkeys}\n        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}\n        1    0.000    0.000    0.000    0.000 {method 'join' of 'str' objects}\n        9    0.000    0.000    0.000    0.000 charset.py:22(<genexpr>)\n        8    0.000    0.000    0.000    0.000 {built-in method unicodedata.category}\n\n\n"
+    },
+    {
+      "workload": "HTML collection",
+      "size": 10000,
+      "seconds": [
+        0.19177848699996503,
+        0.14052022199996372,
+        0.18480850600008125
+      ],
+      "median_seconds": 0.18480850600008125,
+      "python_peak_bytes": 1366541,
+      "result_size": 7,
+      "profile": "         420175 function calls in 0.587 seconds\n\n   Ordered by: cumulative time\n   List reduced from 89 to 8 due to restriction <8>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    0.587    0.587 benchmark.py:52(<lambda>)\n        1    0.000    0.000    0.587    0.587 charset.py:84(collect_files)\n        1    0.000    0.000    0.584    0.584 charset.py:36(strip_html)\n        1    0.000    0.000    0.583    0.583 parser.py:146(feed)\n        2    0.153    0.076    0.583    0.292 parser.py:223(goahead)\n    10000    0.086    0.000    0.127    0.000 parser.py:436(parse_starttag)\n    10000    0.034    0.000    0.119    0.000 parser.py:496(parse_endtag)\n    80000    0.092    0.000    0.092    0.000 {method 'match' of 're.Pattern' objects}\n\n\n"
+    },
+    {
+      "workload": "HTML collection",
+      "size": 20000,
+      "seconds": [
+        0.3796817630000078,
+        0.32203174400001444,
+        0.369958333999989
+      ],
+      "median_seconds": 0.369958333999989,
+      "python_peak_bytes": 2734325,
+      "result_size": 7,
+      "profile": "         840191 function calls in 1.214 seconds\n\n   Ordered by: cumulative time\n   List reduced from 89 to 8 due to restriction <8>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    1.214    1.214 benchmark.py:52(<lambda>)\n        1    0.000    0.000    1.214    1.214 charset.py:84(collect_files)\n        1    0.000    0.000    1.204    1.204 charset.py:36(strip_html)\n        1    0.000    0.000    1.204    1.204 parser.py:146(feed)\n        2    0.274    0.137    1.203    0.602 parser.py:223(goahead)\n    20000    0.179    0.000    0.292    0.000 parser.py:496(parse_endtag)\n    20000    0.128    0.000    0.263    0.000 parser.py:436(parse_starttag)\n   160000    0.187    0.000    0.187    0.000 {method 'match' of 're.Pattern' objects}\n\n\n"
+    },
+    {
+      "workload": "real font WOFF2 subset",
+      "size": 100,
+      "seconds": [
+        0.9100191139999652,
+        0.8714781660000881,
+        0.9231738170000199
+      ],
+      "median_seconds": 0.9100191139999652,
+      "python_peak_bytes": 67865133,
+      "result_size": 15612,
+      "profile": "         2177470 function calls (2129087 primitive calls) in 1.952 seconds\n\n   Ordered by: cumulative time\n   List reduced from 880 to 8 due to restriction <8>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.002    0.002    1.952    1.952 benchmark.py:58(subset)\n        1    0.000    0.000    1.950    1.950 subsetter.py:191(subset_font)\n        1    0.001    0.001    1.222    1.222 __init__.py:4127(subset)\n    71/67    0.000    0.000    0.777    0.012 ttFont.py:839(__getitem__)\n    16/14    0.001    0.000    0.776    0.055 ttFont.py:852(_readTable)\n        4    0.000    0.000    0.502    0.126 otBase.py:85(decompile)\n  21820/4    0.163    0.000    0.502    0.126 otBase.py:981(decompile)\n  5348/12    0.037    0.000    0.502    0.042 otConverters.py:779(read)\n\n\n"
+    },
+    {
+      "workload": "real font WOFF2 subset",
+      "size": 1000,
+      "seconds": [
+        13.520385457999964,
+        9.172822659999952,
+        6.394286880999971
+      ],
+      "median_seconds": 9.172822659999952,
+      "python_peak_bytes": 74620666,
+      "result_size": 273648,
+      "profile": "         17167544 function calls (17052938 primitive calls) in 14.887 seconds\n\n   Ordered by: cumulative time\n   List reduced from 880 to 8 due to restriction <8>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.033    0.033   14.887   14.887 benchmark.py:58(subset)\n        1    0.000    0.000   14.853   14.853 subsetter.py:191(subset_font)\n        1    0.000    0.000   10.664   10.664 ttFont.py:359(save)\n        1    0.000    0.000   10.663   10.663 ttFont.py:416(_save)\n32436/8211    1.976    0.000    8.291    0.001 psCharStrings.py:341(execute)\n    19/15    0.000    0.000    7.269    0.485 ttFont.py:1302(_writeTable)\n       15    0.000    0.000    7.267    0.484 ttFont.py:1334(getTableData)\n     4926    0.008    0.000    5.989    0.001 psCharStrings.py:1188(calcBounds)\n\n\n"
+    }
+  ]
+}

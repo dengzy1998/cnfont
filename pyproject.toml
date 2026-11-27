@@ -9,7 +9,7 @@ description = "Your Chinese webfont is 10 MB. Ship 30 KB instead. 中文字体�
 readme = "README.md"
 requires-python = ">=3.9"
 license = {file = "LICENSE"}
-dependencies = ["fonttools[woff]>=4.40", "brotli>=1.2.1"]
+dependencies = ["fonttools[woff]>=4.60.2", "brotli>=1.2.1"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",

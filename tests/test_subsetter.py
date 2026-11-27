@@ -263,3 +263,49 @@ def test_truncated_fonts_are_friendly(tmp_path, data):
     path.write_bytes(data)
     with pytest.raises(CnfontError, match="cannot load font"):
         load_font(path)
+
+
+@pytest.mark.parametrize("index", [None, "0", 0.5, float("nan"), float("inf"), True, False])
+def test_api_font_index_must_be_nonnegative_integer(font_path, index):
+    with pytest.raises(CnfontError, match="nonnegative integer"):
+        load_font(font_path, index)
+
+
+def test_report_uses_loaded_snapshot_after_input_replaced(font_path, tmp_path, monkeypatch):
+    import cnfont.subsetter as module
+
+    original_size = font_path.stat().st_size
+    real_load = module.load_font
+
+    def replace_after_load(path, index):
+        font = real_load(path, index)
+        path.write_bytes(b"replaced")
+        return font
+
+    monkeypatch.setattr(module, "load_font", replace_after_load)
+    result = subset_font(font_path, "中A", tmp_path / "out", output_format="ttf")
+    assert result.original_size == original_size
+    with TTFont(result.font_path) as subset:
+        assert set(subset.getBestCmap()) == set(map(ord, "中A"))
+
+
+@pytest.mark.parametrize("characters", ["中A", "中A中", "龙中A", "😀A中", "A\n中", "国，中A"])
+@pytest.mark.parametrize("output_format", ["ttf", "woff", "woff2"])
+def test_report_accounting_matches_emitted_cmap(font_path, tmp_path, characters, output_format):
+    from cnfont.charset import unique_characters
+
+    result = subset_font(font_path, characters, tmp_path / "out", output_format=output_format)
+    assert result.requested == unique_characters(characters)
+    assert set(result.present).isdisjoint(result.missing)
+    assert set(result.present) | set(result.missing) == set(result.requested)
+    with TTFont(result.font_path) as font:
+        assert set(font.getBestCmap()) == set(map(ord, result.present))
+    assert result.subset_size == result.font_path.stat().st_size
+
+
+@pytest.mark.parametrize("control", ["\x7f", "\x80", "\x85", "\x9f"])
+def test_output_names_reject_all_unicode_control_characters(font_path, tmp_path, control):
+    output = tmp_path / "out"
+    with pytest.raises(CnfontError, match="filename stem"):
+        subset_font(font_path, "中", output, output_name="name" + control)
+    assert not output.exists()

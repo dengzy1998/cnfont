@@ -25,7 +25,7 @@ Requires Python 3.9 or newer.
 pip install cnfont
 ```
 
-Runtime dependencies are `fonttools[woff]>=4.40` and `brotli>=1.2.1` for bounded WOFF2 validation and compression. The project declares minimum compatible versions rather than pinning versions, as expected for an installable library; release environments should resolve and review current versions before building.
+Runtime dependencies are `fonttools[woff]>=4.60.2` and `brotli>=1.2.1` for bounded WOFF2 validation and compression. The project declares minimum compatible versions rather than pinning versions, as expected for an installable library; release environments should resolve and review current versions before building.
 Check that your font's license permits subsetting and web embedding. cnfont's MIT
 license does not replace the license of your input font.
 
@@ -180,9 +180,24 @@ emits an uncompressed sfnt: TrueType outlines remain TrueType, while CFF outline
 remain OpenType (`OTTO`), with an `opentype` CSS format hint. The `.ttf` extension
 follows the requested format; no outline conversion is attempted.
 
+## Python API
+
+```python
+from cnfont.subsetter import subset_font
+from cnfont.errors import CnfontError
+
+report = subset_font("font.ttf", "中国ABC", "out", output_format="woff2")
+print(report.present, report.missing, report.percent_saved)
+```
+
+`subset_font` returns an immutable `SubsetReport`. Characters are deduplicated
+and controls/surrogates removed. `font_index` must be a nonnegative integer
+(booleans are rejected). Expected font and output failures raise `CnfontError`.
+The report's original size describes the snapshot actually loaded.
+
 ## Testing
 
-<!-- TESTS: 319 cases -->
+<!-- TESTS: 449 cases -->
 
 From a checkout, install dependencies and run the full suite:
 
@@ -238,3 +253,8 @@ stylesheet fails. These are exception-recovery measures, not a crash-atomic
 transaction across two files. Use output directories and parent paths you trust.
 Font parsing still relies on fontTools and native codecs; these checks do not
 replace process isolation when operating a service for hostile uploads.
+
+## Round 4 review
+
+See [ROUND4_REVIEW.md](ROUND4_REVIEW.md) for API findings, dependency audit
+limits, large-input profiling, and verification evidence.

@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Iterable, Optional
 from urllib.parse import quote
+from unicodedata import category
 
 from fontTools import subset
 from fontTools.ttLib import TTFont, TTLibError
@@ -119,8 +120,8 @@ LAYOUT_FEATURES = ["kern", "liga", "clig", "ccmp", "locl", "mark", "mkmk", "rlig
 
 def load_font(path: PathLike, font_index: int = 0) -> TTFont:
     """Load a font or TTC face with a nonnegative fontTools fontNumber."""
-    if font_index < 0:
-        raise CnfontError("font index must be nonnegative")
+    if isinstance(font_index, bool) or not isinstance(font_index, int) or font_index < 0:
+        raise CnfontError("font index must be a nonnegative integer")
     source = Path(path)
     if not source.is_file():
         raise CnfontError(f"font file does not exist or is not a file: {source}")
@@ -177,7 +178,7 @@ def make_css(family: str, filename: str, output_format: str, is_cff: bool = Fals
 
 def _output_stem(value: str) -> str:
     """Validate an output basename, preventing directory traversal."""
-    if not value or value in {".", ".."} or any(char in value for char in '/\\\x00<>:"|?*') or any(ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in value):
+    if not value or value in {".", ".."} or any(char in value for char in '/\\\x00<>:"|?*') or any(category(char) in {"Cc", "Cs"} for char in value):
         raise CnfontError("output name must be a nonempty filename stem without directory separators")
     reserved = {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{index}" for prefix in ("COM", "LPT") for index in range(1, 10)}
     if value.split(".", 1)[0].rstrip(" ").upper() in reserved:
@@ -216,7 +217,7 @@ def subset_font(
         raise CnfontError(f"invalid input or output path: {exc}") from exc
     font = load_font(source, font_index)
     try:
-        original_size = source.stat().st_size
+        original_size = font.reader.file.getbuffer().nbytes
         total_glyphs = len(font.getGlyphOrder())
         cmap = font.getBestCmap() or {}
         present = "".join(char for char in requested if ord(char) in cmap)

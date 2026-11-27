@@ -52,3 +52,11 @@ def test_missing_controls_use_safe_representations():
     assert "\\n" in describe_missing("\n")
     assert "U+000A" in describe_missing("\n")
     assert describe_missing("") == "none"
+
+
+@pytest.mark.parametrize("codepoint", range(0x4E00, 0x4E64))
+def test_missing_character_diagnostics_preserve_unicode_codepoints(codepoint):
+    char = chr(codepoint)
+    message = describe_missing(char)
+    assert repr(char) in message
+    assert f"U+{codepoint:04X}" in message

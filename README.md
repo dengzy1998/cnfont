@@ -25,7 +25,7 @@ Requires Python 3.9 or newer.
 pip install cnfont
 ```
 
-The runtime dependency is `fonttools[woff]`, including Brotli for WOFF2 output.
+Runtime dependencies are `fonttools[woff]` and `brotli>=1.2.1` for bounded WOFF2 validation and compression.
 Check that your font's license permits subsetting and web embedding. cnfont's MIT
 license does not replace the license of your input font.
 
@@ -210,3 +210,30 @@ tests still run against the real encoder and decoder.
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Input and output safety
+
+Character-source collection rejects explicit symlinks and skips symlinks found
+inside directories. On POSIX, recursive reads are anchored to directory file
+descriptors and use `O_NOFOLLOW`, preventing a renamed directory or swapped file
+symlink from redirecting a read. Other platforms retain symlink checks but do
+not provide the same protection against concurrent directory replacement.
+Traversal retains sorted-path order and is limited to 10,000 entries, 64 nested
+directories, 16 MiB per text file, and 64 MiB of decoded UTF-8 text in total.
+Named pipes and devices are rejected. Unicode controls and unpaired surrogates
+are excluded from the charset.
+
+Fonts are read once into a bounded snapshot (128 MiB maximum) before validation
+and parsing. Compressed font directories are checked against a 256 MiB expanded
+table budget and 10 MiB metadata budget. WOFF zlib and WOFF2 Brotli streams are
+validated with bounded decoders, including checks against falsely declared
+sizes. Bounded WOFF2 validation requires `brotli>=1.2.1`.
+
+Output names must be filename stems, without directory separators, controls,
+surrogates, or Windows-special punctuation. CSS family strings escape quotes,
+backslashes, controls, and angle brackets. Output symlinks and nonregular files
+are rejected; staged publication restores the previous font if publishing the
+stylesheet fails. These are exception-recovery measures, not a crash-atomic
+transaction across two files. Use output directories and parent paths you trust.
+Font parsing still relies on fontTools and native codecs; these checks do not
+replace process isolation when operating a service for hostile uploads.

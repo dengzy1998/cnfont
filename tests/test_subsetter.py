@@ -144,7 +144,9 @@ def test_font_index_forwarded_to_fonttools(font_path, monkeypatch):
     monkeypatch.setattr("cnfont.subsetter.TTFont", mock)
     font = load_font(font_path, font_index=3)
     try:
-        mock.assert_called_once_with(str(font_path), fontNumber=3)
+        assert mock.call_count == 1
+        assert mock.call_args.kwargs == {"fontNumber": 3}
+        assert mock.call_args.args[0].getvalue() == font_path.read_bytes()
     finally:
         font.close()
 

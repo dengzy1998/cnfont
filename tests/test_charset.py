@@ -101,9 +101,9 @@ def test_read_failure_is_friendly(tmp_path):
 def test_permission_failure_is_friendly(tmp_path, monkeypatch):
     path = tmp_path / "source.txt"
     path.touch()
-    def denied(self):
+    def denied(*args):
         raise PermissionError(13, "permission denied")
-    monkeypatch.setattr(Path, "read_bytes", denied)
+    monkeypatch.setattr("cnfont.charset.os.open", denied)
     with pytest.raises(CnfontError, match="permission denied"):
         collect_files([path])
 

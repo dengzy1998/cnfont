@@ -2,6 +2,10 @@
 
 import os
 import struct
+import zlib
+import stat
+import brotli
+from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Iterable, Optional
@@ -16,6 +20,100 @@ from .report import SubsetReport, describe_missing
 
 FORMATS = {"woff2": "woff2", "woff": "woff", "ttf": "truetype"}
 # Keep common shaping, kerning, CJK vertical alternates and required variations.
+MAX_FONT_BYTES = 128 * 1024 * 1024
+MAX_EXPANDED_BYTES = 256 * 1024 * 1024
+MAX_METADATA_BYTES = 10 * 1024 * 1024
+FONT_ERRORS = (OSError, TTLibError, ValueError, IndexError, ImportError,
+               struct.error, KeyError, AssertionError, EOFError, OverflowError,
+               RecursionError, zlib.error)
+
+
+def _validate_zlib(data, expected):
+    decoder = zlib.decompressobj()
+    decoded = decoder.decompress(data, expected + 1)
+    if len(decoded) != expected or not decoder.eof or decoder.unused_data:
+        raise CnfontError("invalid WOFF compressed table or metadata")
+
+
+def _validate_brotli(data, expected):
+    """Validate without trusting a codec's unbounded one-shot decompressor."""
+    try:
+        decoder = brotli.Decompressor()
+        decoded = decoder.process(data, output_buffer_limit=expected + 1)
+        total = len(decoded)
+        while not decoder.is_finished() and total <= expected:
+            if decoder.can_accept_more_data():
+                raise CnfontError("truncated WOFF2 compressed data")
+            decoded = decoder.process(b"", output_buffer_limit=expected - total + 1)
+            total += len(decoded)
+            if not decoded and not decoder.is_finished():
+                raise CnfontError("truncated WOFF2 compressed data")
+        if total != expected:
+            raise CnfontError("invalid WOFF2 expanded size")
+    except TypeError as exc:
+        raise CnfontError("bounded WOFF2 decoding requires Brotli >= 1.2.1") from exc
+    except brotli.error as exc:
+        raise CnfontError(f"invalid WOFF2 compressed data: {exc}") from exc
+
+
+def _check_font_size(data):
+    """Validate compressed sizes and streams before invoking fontTools codecs."""
+    with BytesIO(data) as stream:
+        header = stream.read(48)
+        magic = header[:4]
+        if magic not in {b"wOFF", b"wOF2"}:
+            return
+        if len(header) < (48 if magic == b"wOF2" else 44):
+            raise CnfontError("truncated compressed font header")
+        if int.from_bytes(header[16:20], "big") > MAX_EXPANDED_BYTES:
+            raise CnfontError("expanded font exceeds size limit")
+        count = int.from_bytes(header[12:14], "big")
+        if magic == b"wOF2":
+            from fontTools.ttLib.woff2 import WOFF2DirectoryEntry
+            stream.seek(48)
+            total, transformed = 0, 0
+            for _ in range(count):
+                entry = WOFF2DirectoryEntry()
+                entry.fromFile(stream)
+                total += max(entry.length, entry.origLength)
+                transformed += entry.length
+                if total > MAX_EXPANDED_BYTES:
+                    raise CnfontError("expanded font exceeds size limit")
+            compressed = int.from_bytes(header[20:24], "big")
+            if compressed > len(data) - stream.tell():
+                raise CnfontError("truncated WOFF2 compressed data")
+            _validate_brotli(stream.read(compressed), transformed)
+            meta_position = 28
+        else:
+            stream.seek(44)
+            total = 0
+            for _ in range(count):
+                record = stream.read(20)
+                if len(record) != 20:
+                    raise CnfontError("truncated WOFF directory")
+                _, offset, compressed, expanded, _ = struct.unpack(">4sLLLL", record)
+                total += expanded
+                if total > MAX_EXPANDED_BYTES:
+                    raise CnfontError("expanded font exceeds size limit")
+                if compressed > expanded or offset + compressed > len(data):
+                    raise CnfontError("invalid WOFF table bounds")
+                if compressed < expanded:
+                    position = stream.tell()
+                    stream.seek(offset)
+                    _validate_zlib(stream.read(compressed), expanded)
+                    stream.seek(position)
+            meta_position = 24
+        offset, compressed, expanded = struct.unpack(">LLL", header[meta_position:meta_position + 12])
+        if expanded > MAX_METADATA_BYTES:
+            raise CnfontError("font metadata exceeds size limit")
+        if offset or compressed or expanded:
+            if not offset or not compressed or offset + compressed > len(data):
+                raise CnfontError("invalid font metadata bounds")
+            stream.seek(offset)
+            validator = _validate_brotli if magic == b"wOF2" else _validate_zlib
+            validator(stream.read(compressed), expanded)
+
+
 LAYOUT_FEATURES = ["kern", "liga", "clig", "ccmp", "locl", "mark", "mkmk", "rlig", "rvrn", "vert", "vrt2"]
 
 
@@ -27,8 +125,19 @@ def load_font(path: PathLike, font_index: int = 0) -> TTFont:
     if not source.is_file():
         raise CnfontError(f"font file does not exist or is not a file: {source}")
     try:
-        font = TTFont(str(source), fontNumber=font_index)
-    except (OSError, TTLibError, ValueError, IndexError, ImportError, struct.error, KeyError) as exc:
+        fd = os.open(source, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                raise CnfontError("font input must be a regular file")
+            if info.st_size > MAX_FONT_BYTES:
+                raise CnfontError("font exceeds size limit")
+            data = stream.read(MAX_FONT_BYTES + 1)
+            if len(data) > MAX_FONT_BYTES:
+                raise CnfontError("font exceeds size limit")
+        _check_font_size(data)
+        font = TTFont(BytesIO(data), fontNumber=font_index)
+    except FONT_ERRORS as exc:
         raise CnfontError(f"cannot load font '{source}': {exc}") from exc
     if font.sfntVersion not in {"\x00\x01\x00\x00", "OTTO", "true"} or not any(
         tag in font for tag in ("glyf", "CFF ", "CFF2")
@@ -49,7 +158,7 @@ def font_family(font: TTFont, fallback: str) -> str:
 def _css_string(value: str) -> str:
     """Escape a CSS double-quoted string, including control characters."""
     return "".join(
-        "\\" + char if char in {'"', "\\"} else f"\\{ord(char):x} " if ord(char) < 32 or ord(char) == 127 else char
+        "\\" + char if char in {'"', "\\"} else f"\\{ord(char):x} " if ord(char) < 32 or ord(char) == 127 or char in "<>" else char
         for char in value
     )
 
@@ -68,8 +177,11 @@ def make_css(family: str, filename: str, output_format: str, is_cff: bool = Fals
 
 def _output_stem(value: str) -> str:
     """Validate an output basename, preventing directory traversal."""
-    if not value or value in {".", ".."} or any(char in value for char in '/\\\x00') or any(ord(char) < 32 for char in value):
+    if not value or value in {".", ".."} or any(char in value for char in '/\\\x00<>:"|?*') or any(ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF for char in value):
         raise CnfontError("output name must be a nonempty filename stem without directory separators")
+    reserved = {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{index}" for prefix in ("COM", "LPT") for index in range(1, 10)}
+    if value.split(".", 1)[0].rstrip(" ").upper() in reserved:
+        raise CnfontError("output name must not use a reserved Windows device name")
     return value
 
 
@@ -94,8 +206,14 @@ def subset_font(
     stem = _output_stem(output_name if output_name is not None else source.stem + "-subset")
     target = destination / f"{stem}.{output_format}"
     css_path = destination / "font.css"
-    if source.resolve() in {target.resolve(), css_path.resolve()}:
-        raise CnfontError("output would overwrite the input font; choose a different output name or directory")
+    try:
+        if source.resolve() in {target.resolve(), css_path.resolve()}:
+            raise CnfontError("output would overwrite the input font; choose a different output name or directory")
+        for output in (target, css_path):
+            if output.is_symlink() or (output.exists() and not output.is_file()):
+                raise CnfontError(f"output must be a regular file, not a symlink: {output}")
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise CnfontError(f"invalid input or output path: {exc}") from exc
     font = load_font(source, font_index)
     try:
         original_size = source.stat().st_size
@@ -124,12 +242,29 @@ def subset_font(
             font.save(staged_font)
             staged_css.write_text(make_css(family, target.name, output_format, is_cff), encoding="utf-8")
             subset_size = staged_font.stat().st_size
-            os.replace(staged_font, target)
-            os.replace(staged_css, css_path)
+            # Keep originals inside the private staging directory for rollback.
+            backups = {}
+            for output in (target, css_path):
+                if output.exists():
+                    backup = Path(staging) / (output.name + ".backup")
+                    os.link(output, backup, follow_symlinks=False)
+                    backups[output] = backup
+            committed = []
+            try:
+                for staged, output in ((staged_font, target), (staged_css, css_path)):
+                    os.replace(staged, output)
+                    committed.append(output)
+            except OSError:
+                for output in reversed(committed):
+                    if output in backups:
+                        os.replace(backups[output], output)
+                    else:
+                        output.unlink()
+                raise
         return SubsetReport(original_size, subset_size, total_glyphs, kept_glyphs, requested, present, missing, family, target, css_path)
     except CnfontError:
         raise
-    except (OSError, TTLibError, ValueError, ImportError, struct.error, KeyError) as exc:
+    except FONT_ERRORS as exc:
         raise CnfontError(f"cannot subset font '{source}': {exc}") from exc
     finally:
         font.close()

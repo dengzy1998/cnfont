@@ -7,7 +7,7 @@ API stability round 6, performance profiling round 6, dependency audit round 5.
 
 The round-9 suite covers arbitrary mutations and codec limits, but its mutator did not systematically test sfnt directory offsets/checksums and compressed payload truncation against the real TTF/WOFF/WOFF2/CFF paths. No production defect reproduced: malformed table records are rejected through the friendly CnfontError boundary; valid mutations remain parseable and emitted cmap/report accounting agrees. Bounded zlib/Brotli validators reject declared-size mismatches and truncation.
 
-The first 600-case pass was reviewed for oracle independence and end-to-end scope. Mutated fonts use seeded byte/table edits and accept only a clean CnfontError or a reopened subset whose cmap, glyph count, requested text, and output size agree. Compression expectations come from the real zlib/Brotli encoders. A second full suite remains required before considering cnfont green.
+The first 600-case pass was reviewed for oracle independence and end-to-end scope. Mutated fonts use seeded byte/table edits and accept only a clean CnfontError or a reopened subset whose cmap, glyph count, requested text, and output size agree. Compression expectations come from the real zlib/Brotli encoders. Resume #2 independently reran the entire suite: **2,441 passed in 60.69s**. Fresh candidate and reachable-history secret scans were clean; the committed test and profiling work was retained.
 
 ## Tests and reproduction
 

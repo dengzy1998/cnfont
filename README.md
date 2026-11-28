@@ -209,7 +209,7 @@ From a checkout, install dependencies and run the full suite:
 
 ```sh
 python -m pip install -e '.[test]'
-pytest
+pytest --basetemp="$PWD/.pytest-tmp"
 ```
 
 `tests/conftest.py` adds `src` to `sys.path`, so installing cnfont itself is

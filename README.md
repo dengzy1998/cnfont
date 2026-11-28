@@ -203,7 +203,7 @@ The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 786 cases -->
+<!-- TESTS: 1061 cases -->
 
 From a checkout, install dependencies and run the full suite:
 
@@ -220,6 +220,8 @@ regeneration, output round trips for TTF/WOFF/WOFF2, CSS, report math, missing
 characters, CLI subprocess behavior, and seeded malformed HTML/Unicode inputs.
 Round-6 cases also cover chunked text iterators and deterministic Unicode
 filtering across malformed HTML.
+Round-7 cases add seeded chunk/HTML extraction coverage and Windows device-name
+rejection to the output-stem checks.
 No real TTC I/O tests are skipped.
 For isolated distro test environments, the test bootstrap can also reuse an
 already-installed system Brotli extension if the venv lacks it; compression
@@ -254,7 +256,8 @@ validated with bounded decoders, including checks against falsely declared
 sizes. Bounded WOFF2 validation requires `brotli>=1.2.1`.
 
 Output names must be filename stems, without directory separators, controls,
-surrogates, or Windows-special punctuation. CSS family strings escape quotes,
+surrogates, trailing spaces/periods, Windows-special punctuation, or reserved device stems (including
+`CONIN$`, `CONOUT$`, `COM¹` and `LPT³`). CSS family strings escape quotes,
 backslashes, controls, and angle brackets. Output symlinks and nonregular files
 are rejected; staged publication restores the previous font if publishing the
 stylesheet fails. These are exception-recovery measures, not a crash-atomic
@@ -276,3 +279,11 @@ and a separate tracemalloc peak. Timing is descriptive, with no machine-specific
 pass/fail threshold. Python allocation peaks exclude native codec memory.
 Pass a licensed local font path to also benchmark real WOFF2 subsetting:
 `python tools/benchmark.py /path/to/font.ttc`.
+Round-7 measurements and profile summaries are saved in
+[tools/round7-benchmark.json](tools/round7-benchmark.json).
+
+## Round 7 review
+
+See [ROUND7_REVIEW.md](ROUND7_REVIEW.md) for generated Unicode/HTML probes,
+API compatibility, performance profiling, dependency review and final test
+results.

@@ -182,8 +182,12 @@ def _output_stem(value: str) -> str:
     """Validate an output basename, preventing directory traversal."""
     if not value or value in {".", ".."} or any(char in value for char in '/\\\x00<>:"|?*') or any(category(char) in {"Cc", "Cs"} for char in value):
         raise CnfontError("output name must be a nonempty filename stem without directory separators")
-    reserved = {"CON", "PRN", "AUX", "NUL"} | {f"{prefix}{index}" for prefix in ("COM", "LPT") for index in range(1, 10)}
-    if value.split(".", 1)[0].rstrip(" ").upper() in reserved:
+    if value.endswith((" ", ".")):
+        raise CnfontError("output name must not end with a space or period")
+    reserved = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    reserved |= {f"{prefix}{index}" for prefix in ("COM", "LPT") for index in range(1, 10)}
+    reserved |= {f"{prefix}{digit}" for prefix in ("COM", "LPT") for digit in "¹²³"}
+    if value.split(".", 1)[0].rstrip(" .").upper() in reserved:
         raise CnfontError("output name must not use a reserved Windows device name")
     return value
 

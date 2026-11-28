@@ -109,6 +109,9 @@ are preserved. Collection is conservative:
 review the report when collecting a whole project, and use a smaller literal set
 for a hand-curated page.
 
+The `unique_characters` helper also accepts an iterable of text chunks and
+flattens them in first-seen order while applying the same Unicode filtering.
+
 ## Which preset should I use?
 
 | Preset | Characters | Use it for |
@@ -200,7 +203,7 @@ The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 597 cases -->
+<!-- TESTS: 786 cases -->
 
 From a checkout, install dependencies and run the full suite:
 
@@ -215,6 +218,8 @@ synthetic fonts with `FontBuilder`, including a real two-face TTC, and need no
 system fonts or network access. They cover collection, encodings, preset
 regeneration, output round trips for TTF/WOFF/WOFF2, CSS, report math, missing
 characters, CLI subprocess behavior, and seeded malformed HTML/Unicode inputs.
+Round-6 cases also cover chunked text iterators and deterministic Unicode
+filtering across malformed HTML.
 No real TTC I/O tests are skipped.
 For isolated distro test environments, the test bootstrap can also reuse an
 already-installed system Brotli extension if the venv lacks it; compression

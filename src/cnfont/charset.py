@@ -18,8 +18,20 @@ MAX_SOURCE_DEPTH = 64
 
 
 def unique_characters(text: Iterable[str]) -> str:
-    """Deduplicate in first-seen order, excluding Unicode controls and unpaired surrogates."""
-    return "".join(char for char in dict.fromkeys(text) if category(char) not in {"Cc", "Cs"})
+    """Deduplicate text chunks in first-seen order.
+
+    The public API accepts a string, an iterator of characters, or an
+    iterator of text chunks.  Flattening chunks here keeps all collection
+    paths on the same Unicode filtering and ordering contract.
+    """
+    seen = {}
+    for chunk in text:
+        if not isinstance(chunk, str):
+            raise TypeError("character input must contain strings")
+        for char in chunk:
+            if category(char) not in {"Cc", "Cs"}:
+                seen.setdefault(char, None)
+    return "".join(seen)
 
 
 class _HTMLText(HTMLParser):

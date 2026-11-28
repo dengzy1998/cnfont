@@ -231,6 +231,12 @@ def subset_font(
         if missing and fail_on_missing:
             raise CnfontError(f"missing {len(missing)} requested characters: {describe_missing(missing)}")
         family = css_name if css_name is not None else font_family(font, source.stem)
+        if not isinstance(family, str):
+            raise CnfontError("CSS family name must be a string")
+        try:
+            family.encode("utf-8")
+        except UnicodeEncodeError as exc:
+            raise CnfontError("CSS family name must contain valid UTF-8 text") from exc
         if not family.strip():
             raise CnfontError("CSS family name cannot be empty")
         is_cff = font.sfntVersion == "OTTO"

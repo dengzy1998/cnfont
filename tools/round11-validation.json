@@ -1,0 +1,35 @@
+{
+  "project": "cnfont",
+  "date": "2026-11-28",
+  "backlog_item": 150,
+  "round": 11,
+  "baseline": 2441,
+  "passed": 3341,
+  "added": 900,
+  "growth_percent": 36.87,
+  "seconds": 79.92,
+  "unchanged_api_members": 25,
+  "performance_workloads": 6,
+  "findings": [
+    "CSS family-name validation rejects non-string values and isolated surrogates before expensive subsetting or any output creation; existing font/CSS pairs are preserved."
+  ],
+  "files": [
+    "README.md",
+    "ROUND11_REVIEW.md",
+    "src/cnfont/subsetter.py",
+    "tests/test_round11.py",
+    "tools/round11-audit.json",
+    "tools/round11-benchmark.json",
+    "tools/round11-package.json",
+    "tools/round11-validation.json",
+    "SECURITY_REVIEW.md"
+  ],
+  "test_log": ".pytest-tmp-round11/final.log",
+  "review_cycles": {
+    "fuzzing": 8,
+    "unicode": 7,
+    "api_stability": 7,
+    "performance_profiling": 7,
+    "dependency_update_audit": 6
+  }
+}

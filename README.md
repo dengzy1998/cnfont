@@ -258,7 +258,9 @@ sizes. Bounded WOFF2 validation requires `brotli>=1.2.1`.
 Output names must be filename stems, without directory separators, controls,
 surrogates, trailing spaces/periods, Windows-special punctuation, or reserved device stems (including
 `CONIN$`, `CONOUT$`, `COM¹` and `LPT³`). CSS family strings escape quotes,
-backslashes, controls, and angle brackets. Output symlinks and nonregular files
+backslashes, controls, and angle brackets. Family names must be nonempty UTF-8
+strings; invalid types and isolated surrogates raise `CnfontError` before
+subsetting or creating output files. Output symlinks and nonregular files
 are rejected; staged publication restores the previous font if publishing the
 stylesheet fails. These are exception-recovery measures, not a crash-atomic
 transaction across two files. Use output directories and parent paths you trust.
@@ -308,3 +310,9 @@ from this project root. Fresh profiles are in
 See [ROUND10_REVIEW.md](ROUND10_REVIEW.md) for the review/fix/re-review chains,
 Unicode and generated regression coverage, final suite count, API/dependency
 audit limits, and fresh [performance profiles](tools/round10-benchmark.json).
+
+## Round 11 review
+
+See [ROUND11_REVIEW.md](ROUND11_REVIEW.md) for CSS family validation,
+Unicode and real-font regression coverage, final test counts, API and dependency
+audit limits, and fresh [performance profiles](tools/round11-benchmark.json).

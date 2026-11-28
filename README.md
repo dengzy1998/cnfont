@@ -203,7 +203,7 @@ The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 1061 cases -->
+<!-- TESTS: 1391 cases -->
 
 From a checkout, install dependencies and run the full suite:
 
@@ -287,3 +287,10 @@ Round-7 measurements and profile summaries are saved in
 See [ROUND7_REVIEW.md](ROUND7_REVIEW.md) for generated Unicode/HTML probes,
 API compatibility, performance profiling, dependency review and final test
 results.
+
+## Round 8 review
+
+See [ROUND8_REVIEW.md](ROUND8_REVIEW.md) for generated Unicode, HTML and real
+font-output checks, API stability, profiling and dependency review.
+The recorded round-8 profiles are in
+[tools/round8-benchmark.json](tools/round8-benchmark.json).

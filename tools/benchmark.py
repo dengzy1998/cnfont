@@ -1,4 +1,4 @@
-"""Repeatable round-5 workload benchmark; run from any directory.
+"""Repeatable workload benchmark; run from any directory.
 
 Timing: median of three unprofiled runs after a warmup. Profile and Python
 allocation peak are separate runs. No wall-time assertions or network calls.
@@ -45,7 +45,7 @@ def main():
     for count in (2000000, 4000000):
         source = ("中文字体ABC😀" * ((count + 7) // 8))[:count]
         rows.append(measure("charset deduplication", count, lambda: unique_characters(source)))
-    with TemporaryDirectory() as tmp:
+    with TemporaryDirectory(prefix=".cnfont-benchmark-", dir=Path(__file__).resolve().parents[1]) as tmp:
         path = Path(tmp) / "page.html"
         for count in (10000, 20000):
             path.write_text("<p>中文 &amp; ABC</p>" * count, encoding="utf-8")

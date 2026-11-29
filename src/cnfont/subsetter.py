@@ -192,6 +192,35 @@ def _output_stem(value: str) -> str:
     return value
 
 
+def _publish_staged(outputs) -> None:
+    """Replace generated files while retaining existing ordinary rwx modes."""
+    backups = {}
+    for staged, output in outputs:
+        try:
+            existing = output.lstat()
+        except FileNotFoundError:
+            continue
+        if not stat.S_ISREG(existing.st_mode):
+            raise CnfontError(f"output must be a regular file, not a symlink: {output}")
+        os.chmod(staged, stat.S_IMODE(existing.st_mode) & 0o777)
+        backup = staged.parent / (output.name + ".backup")
+        os.link(output, backup, follow_symlinks=False)
+        backups[output] = backup
+
+    committed = []
+    try:
+        for staged, output in outputs:
+            os.replace(staged, output)
+            committed.append(output)
+    except OSError:
+        for output in reversed(committed):
+            if output in backups:
+                os.replace(backups[output], output)
+            else:
+                output.unlink()
+        raise
+
+
 def subset_font(
     font_path: PathLike,
     characters: Iterable[str],
@@ -255,25 +284,8 @@ def subset_font(
             font.save(staged_font)
             staged_css.write_text(make_css(family, target.name, output_format, is_cff), encoding="utf-8")
             subset_size = staged_font.stat().st_size
-            # Keep originals inside the private staging directory for rollback.
-            backups = {}
-            for output in (target, css_path):
-                if output.exists():
-                    backup = Path(staging) / (output.name + ".backup")
-                    os.link(output, backup, follow_symlinks=False)
-                    backups[output] = backup
-            committed = []
-            try:
-                for staged, output in ((staged_font, target), (staged_css, css_path)):
-                    os.replace(staged, output)
-                    committed.append(output)
-            except OSError:
-                for output in reversed(committed):
-                    if output in backups:
-                        os.replace(backups[output], output)
-                    else:
-                        output.unlink()
-                raise
+            # Preserve existing rwx modes and retain rollback copies in staging.
+            _publish_staged(((staged_font, target), (staged_css, css_path)))
         return SubsetReport(original_size, subset_size, total_glyphs, kept_glyphs, requested, present, missing, family, target, css_path)
     except CnfontError:
         raise

@@ -262,8 +262,10 @@ backslashes, controls, and angle brackets. Family names must be nonempty UTF-8
 strings; invalid types and isolated surrogates raise `CnfontError` before
 subsetting or creating output files. Output symlinks and nonregular files
 are rejected; staged publication restores the previous font if publishing the
-stylesheet fails. These are exception-recovery measures, not a crash-atomic
-transaction across two files. Use output directories and parent paths you trust.
+stylesheet fails. Replacing existing regular output files retains their ordinary
+read/write/execute permissions and clears special privilege bits. These are
+exception-recovery measures, not a crash-atomic transaction across two files.
+Use output directories and parent paths you trust.
 Font parsing still relies on fontTools and native codecs; these checks do not
 replace process isolation when operating a service for hostile uploads.
 
@@ -316,3 +318,8 @@ audit limits, and fresh [performance profiles](tools/round10-benchmark.json).
 See [ROUND11_REVIEW.md](ROUND11_REVIEW.md) for CSS family validation,
 Unicode and real-font regression coverage, final test counts, API and dependency
 audit limits, and fresh [performance profiles](tools/round11-benchmark.json).
+
+## Round 12 review
+
+See [ROUND12_REVIEW.md](ROUND12_REVIEW.md) for staged-output permission
+preservation, rollback checks, final test counts, and publication gates.

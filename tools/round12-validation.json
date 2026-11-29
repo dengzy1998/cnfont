@@ -1,0 +1,18 @@
+{
+  "round": 12,
+  "review_focus": "staged output permission preservation",
+  "baseline_tests": 3341,
+  "added_tests": 1543,
+  "growth_percent": 46.18,
+  "final_tests": 4884,
+  "full_suite": "passed, no failures/errors/skips",
+  "pip_check": "passed",
+  "diff_check": "passed",
+  "new_cases": {
+    "permission_mode_publication_states": 1536,
+    "special_permission_bits": 3,
+    "real_font_output_formats": 3,
+    "rollback_preservation": 1
+  },
+  "test_log": ".pytest-tmp-round12/full"
+}

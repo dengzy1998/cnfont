@@ -119,7 +119,7 @@ LAYOUT_FEATURES = ["kern", "liga", "clig", "ccmp", "locl", "mark", "mkmk", "rlig
 
 
 def load_font(path: PathLike, font_index: int = 0) -> TTFont:
-    """Load a font or TTC face with a nonnegative fontTools fontNumber."""
+    """Load a font or TTC face, validating core tables before returning it."""
     if isinstance(font_index, bool) or not isinstance(font_index, int) or font_index < 0:
         raise CnfontError("font index must be a nonnegative integer")
     source = Path(path)
@@ -140,13 +140,25 @@ def load_font(path: PathLike, font_index: int = 0) -> TTFont:
             raise CnfontError("font index must be zero for a noncollection font")
         _check_font_size(data)
         font = TTFont(BytesIO(data), fontNumber=font_index)
+        try:
+            if font.sfntVersion not in {"\x00\x01\x00\x00", "OTTO", "true"} or not any(
+                tag in font for tag in ("glyf", "CFF ", "CFF2")
+            ):
+                raise CnfontError(f"unsupported font flavour: {source}; use an outline TrueType/OpenType font")
+            # TTFont's constructor reads the directory, leaving table decoding
+            # until first access. Validate the tables used for coverage, names
+            # and outlines inside this error boundary, including post/loca
+            # dependencies, so a returned font supports these basic queries.
+            font.getGlyphOrder()
+            font.getBestCmap()
+            for tag in ("name", "glyf", "CFF ", "CFF2"):
+                if tag in font:
+                    font[tag]
+        except BaseException:
+            font.close()
+            raise
     except FONT_ERRORS as exc:
         raise CnfontError(f"cannot load font '{source}': {exc}") from exc
-    if font.sfntVersion not in {"\x00\x01\x00\x00", "OTTO", "true"} or not any(
-        tag in font for tag in ("glyf", "CFF ", "CFF2")
-    ):
-        font.close()
-        raise CnfontError(f"unsupported font flavour: {source}; use an outline TrueType/OpenType font")
     return font
 
 

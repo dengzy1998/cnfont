@@ -99,7 +99,8 @@ when passed explicitly. Text is decoded as UTF-8 (an optional BOM is removed),
 with strict GB18030 fallback. Missing or unreadable sources are errors.
 
 For HTML/HTM files, tags, attributes, and comments are removed and character
-entities decoded. Content inside script/style elements remains character data.
+entities decoded. Content inside script/style elements remains character data;
+entity spellings inside these raw-text elements stay literal, as in HTML.
 Other formats, including Vue, are collected as plain text, without a JavaScript,
 CSS, Markdown, or template parser. Unicode category `Cc` control characters,
 including newlines, tabs, and carriage returns, and unpaired surrogates
@@ -136,6 +137,11 @@ Regenerate all three files deterministically with:
 ```sh
 python tools/make_presets.py
 ```
+
+The Python `load_font()` helper validates core glyph-order, character-map, naming
+and outline tables before returning a font. Malformed core tables raise
+`CnfontError`; failures in other optional tables may still be reported during
+subsetting. Callers own a successfully returned font and should close it.
 
 ## Report & missing glyphs
 
@@ -203,7 +209,10 @@ The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 2441 cases -->
+<!-- TESTS: 9296 cases -->
+
+Round 14: **9,296 tests**, adding 2,512 cases to the 6,784-test
+round-13 baseline (**+37.03%**).
 
 From a checkout, install dependencies and run the full suite:
 
@@ -213,7 +222,8 @@ pytest --basetemp="$PWD/.pytest-tmp"
 ```
 
 `tests/conftest.py` adds `src` to `sys.path`, so installing cnfont itself is
-optional if pytest and `fonttools[woff]` are already available. Tests generate
+optional if pytest, `fonttools[woff]`, and `brotli>=1.2.1` are already available.
+Tests generate
 synthetic fonts with `FontBuilder`, including a real two-face TTC, and need no
 system fonts or network access. They cover collection, encodings, preset
 regeneration, output round trips for TTF/WOFF/WOFF2, CSS, report math, missing
@@ -323,3 +333,16 @@ audit limits, and fresh [performance profiles](tools/round11-benchmark.json).
 
 See [ROUND12_REVIEW.md](ROUND12_REVIEW.md) for staged-output permission
 preservation, rollback checks, final test counts, and publication gates.
+
+## Round 13 review
+
+See [ROUND13_REVIEW.md](ROUND13_REVIEW.md) for generated Unicode collection and
+compressed-stream probes, API compatibility, fresh performance profiles and
+dependency-audit limits.
+
+## Round 14 review
+
+See [REVIEW-ROUND14.md](REVIEW-ROUND14.md) for full-plane Unicode/entity probes,
+compressed-stream integrity checks, corrupt-font loader validation,
+real TTF/WOFF/WOFF2 round trips, publication rollback tests, API compatibility,
+local dependency review and fresh performance profiles.

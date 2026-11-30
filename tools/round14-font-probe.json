@@ -1,0 +1,51 @@
+{
+  "session": "round 14 resume #3",
+  "method": "Synthetic build_font fixture; for seeds 0..399 use Random(0x1400+seed), choose position then replacement byte, repeat 1+seed%4 times. Call load_font followed by getGlyphOrder/getBestCmap, always closing successful loads.",
+  "reproduction_test": "tests/test_round14.py::test_mutated_fonts_validate_core_queries_at_load_boundary",
+  "before_escaped_errors": [
+    {
+      "seed": 34,
+      "type": "TTLibError",
+      "error": "unexpected end of 'post' table data: expected 1746 bytes but got 0 at offset 4261418576"
+    },
+    {
+      "seed": 137,
+      "type": "TTLibError",
+      "error": "cmap subtable offset 6094868 is out of bounds (data length 144)"
+    },
+    {
+      "seed": 147,
+      "type": "TTLibError",
+      "error": "unexpected end of 'post' table data: expected 1746 bytes but got 1677 at offset 5783"
+    },
+    {
+      "seed": 174,
+      "type": "TTLibError",
+      "error": "cmap format 4 subtable: glyph index array offset 28024 out of range [0, 2) in segment 5"
+    },
+    {
+      "seed": 329,
+      "type": "TTLibError",
+      "error": "cmap format 4 subtable: glyph index array offset 31350 out of range [0, 2) in segment 3"
+    },
+    {
+      "seed": 343,
+      "type": "TTLibError",
+      "error": "cmap format 4 subtable: glyph index array offset 3449 out of range [0, 2) in segment 6"
+    },
+    {
+      "seed": 360,
+      "type": "TTLibError",
+      "error": "cmap format 4 subtable: glyph index array offset 20732 out of range [0, 2) in segment 9"
+    },
+    {
+      "seed": 391,
+      "type": "TTLibError",
+      "error": "cmap format 4 subtable: glyph index array offset 66 out of range [0, 2) in segment 7"
+    }
+  ],
+  "after_escaped_errors": [],
+  "handoff_difference": "Seed 137 reproduces a cmap bounds error with the saved probe script; it is not clean here. Direct post/glyf/cmap/name length regressions separately cover lengths 0, 1 and 3.",
+  "scope": "Validates core tables only; does not claim arbitrary optional table validation or semantic font correctness.",
+  "html_probe": "1500 malformed token strings in cnfont strip_html and md2gzh transform_html; no unexpected exceptions before or after."
+}

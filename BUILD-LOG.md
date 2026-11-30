@@ -1,5 +1,27 @@
 # Build log
 
+## Round 14 — backlog 255, resume #3
+
+- Full suite: **6,784 → 9,296 passed** (+37.03%), zero failures/errors/skips.
+- Fresh review, fixes, test coverage, profiles, README checks and limitations:
+  [REVIEW-ROUND14.md](REVIEW-ROUND14.md).
+- Inherited round-13 source/tests/evidence retained; signatures unchanged and `pip check` clean.
+- Publication: pending: final scan and local commits before conditional retry. Final secret scan covers candidate trees and reachable history.
+
+## 2026-11-30 — backlog item 239, OSS trio round 13
+
+- No additional production defect was reproduced. Added 1,900 generated
+  Unicode collection and compressed-stream cases (+38.90% over round 12); the
+  full project-venv suite passed **6,784 tests**. Details are in
+  [ROUND13_REVIEW.md](ROUND13_REVIEW.md).
+- Public API signatures are unchanged; `pip check` passed. Official release and
+  advisory pages show installed versions meet the fixed-version boundaries;
+  direct PyPI API access was blocked.
+- Performance profiles, offline audit evidence, and the review are in
+  `tools/round13-*` and [ROUND13_REVIEW.md](ROUND13_REVIEW.md).
+- Offline candidate and reachable-history secret scans were clean.
+- Work remains local; no push, publication, deployment, or submission.
+
 ## 2026-11-27 — backlog item 54, OSS trio round 5
 
 Resumed and retained the previous session's partial work; reviewed the diffs,

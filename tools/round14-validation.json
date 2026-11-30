@@ -25,8 +25,16 @@
     "scope": "offline usage examples with generated local fixtures; shared Python -m equivalent of console commands; installation/network and pytest blocks excluded"
   },
   "publication": {
-    "attempted": false,
-    "status": "pending: final scan and local commits before conditional retry"
+    "attempted": true,
+    "remote": "https://github.com/dengzy1998/cnfont.git",
+    "branch": "main",
+    "source_commit": "d75281cbd115b3e30f893eb09b14f2ca8f8e8fb4",
+    "command": "git push --porcelain origin HEAD:refs/heads/main",
+    "exit_code": 128,
+    "status": "failed",
+    "reason": "fatal: unable to access 'https://github.com/dengzy1998/cnfont.git/': Failed to connect to hatch-egress-proxy port 3128 after 1 ms: Couldn't connect to server",
+    "gates": "all three full suites green; final complete candidate-tree and reachable-history secret scans clean",
+    "public_origin_basis": "User explicitly identified these as existing public repos; exact origin URLs checked; fresh unauthenticated API visibility reads were network-denied."
   },
   "limitations": [
     "Only Python 3.12/shared installed dependencies tested; minimum Python/dependency matrix and isolated wheel build not performed.",

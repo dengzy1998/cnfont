@@ -1,0 +1,61 @@
+{
+  "session": "round 15 / backlog 277 / resume #2",
+  "baseline_commit": "b21454308a2e7ddc7201e790d1aa11ace4c38362",
+  "baseline_tests": 9296,
+  "added_tests": 2900,
+  "final_tests": 12196,
+  "growth_percent": 31.1962,
+  "full_suite": {
+    "exit_code": 0,
+    "passed": 12196,
+    "summary": "12196 passed in 253.89s (0:04:13)",
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "command": "./.venv/bin/python -m pytest -q",
+  "log": ".round15-evidence/cnfont-resume-initial.log",
+  "test_round15_sha256": "6a83004327ed47d88c43b56515d9a68252b91ac4ed9d589cb2806bb6c975270d",
+  "production_source_byte_identical_to_round14": true,
+  "source_hashes": {
+    "src/cnfont/__init__.py": "a09eb7432d52a87975b7bdb852f272f3b78d4685096a3c4504c0cbd229ec4f69",
+    "src/cnfont/__main__.py": "0a36734f553761ff27f5125e5e1990480b1feae063dbf91a480c5b911b6a8d56",
+    "src/cnfont/charset.py": "6893d076f348212298b3f57c64b90553cf89fcdb801439d9304f5150c7dcfcdb",
+    "src/cnfont/cli.py": "59349279e130255720f9ad473d6297d0315371f1d8669807a43c7b9750e7cc50",
+    "src/cnfont/data/gb2312-1.txt": "14c324b00b3ab325095cb3647e0c9d015eba0c5a05fa9ecc094e4806e9579951",
+    "src/cnfont/data/gb2312-2.txt": "40be42396a684ee8f3e3d8ee1f52cc400a2904eee4884f53c3655b274719abbc",
+    "src/cnfont/data/symbols.txt": "248bad628b991f1778aaf5e2ff8331b8b75d98afe7e07d6ec15692bcd7e35bc5",
+    "src/cnfont/errors.py": "5b2d06e106fd862b4024d64cc76f93e27cc4d49f1819a3183bbab7fb1f5227c6",
+    "src/cnfont/presets.py": "74e881cc1d768008614454b8f6ea9d7c53cd74ff49b9911185326a4bd94d9ce9",
+    "src/cnfont/py.typed": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/cnfont/report.py": "6b9beedb0768a9bdfa540396d20312031981268bdd7c913b28cdeb2b22af8afc",
+    "src/cnfont/subsetter.py": "f918e46e60382a83d84ddec23270ca8390090d86687f316ec0d05d6ac4ec7e04"
+  },
+  "api_unchanged_entries": 27,
+  "readme_checks": {
+    "shell_usage_examples": 4,
+    "python_examples": 1,
+    "scope": "offline usage examples with generated local fixtures; project venv Python -m equivalent of console commands; installation/network and pytest blocks excluded"
+  },
+  "fresh_resume_probes": {
+    "seed_base": "0x152277",
+    "unexpected_exceptions": [],
+    "cases": {
+      "malformed_html_and_unicode_collection": 2500,
+      "mutated_or_truncated_ttf_fonts": 1800,
+      "mutated_or_truncated_woff_fonts": 300,
+      "mutated_or_truncated_woff2_fonts": 300
+    },
+    "scope": "Fresh resume probes using local source and synthetic fonts only; no network, no production fixtures downloaded.",
+    "harness": ".round15-evidence/resume_review.py (workspace)",
+    "harness_sha256": "6a965045b358649583c83247557bc6155e5c9735eed3438670df29923f6b830d",
+    "reproduction": "Run .venv-tools/bin/python .round15-evidence/resume_review.py from the OSS trio workspace. Each seed uses random.Random(0x152277 + seed); see harness for full token corpus and mutations."
+  },
+  "limitations": [
+    "Only the installed Python and dependency set exercised; Python 3.9 and minimum dependency matrix not run.",
+    "No isolated builds or network/package installation.",
+    "Dependency freshness and new upstream advisories not assessed under local-only scope.",
+    "Benchmarks are descriptive, not CPU-isolated; tracemalloc excludes native allocations."
+  ],
+  "publication_gate": "All three complete suites green; complete candidate-tree and reachable-history secret scan clean; one push attempt per repo after commit, recorded in workspace .round15-evidence/resume-push-results.json."
+}

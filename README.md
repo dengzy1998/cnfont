@@ -209,10 +209,10 @@ The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 9296 cases -->
+<!-- TESTS: 12196 cases -->
 
-Round 14: **9,296 tests**, adding 2,512 cases to the 6,784-test
-round-13 baseline (**+37.03%**).
+Round 15: **12,196 tests**, adding 2,900 cases to the 9,296-test
+round-14 baseline (**+31.20%**).
 
 From a checkout, install dependencies and run the full suite:
 
@@ -346,3 +346,14 @@ See [REVIEW-ROUND14.md](REVIEW-ROUND14.md) for full-plane Unicode/entity probes,
 compressed-stream integrity checks, corrupt-font loader validation,
 real TTF/WOFF/WOFF2 round trips, publication rollback tests, API compatibility,
 local dependency review and fresh performance profiles.
+
+## Round 15 review
+
+See [REVIEW-ROUND15.md](REVIEW-ROUND15.md) for fresh seeded malformed-input
+and Unicode checks, independent expected-result tests, API stability, large-input
+profiles, local dependency audit limits, and final verification results.
+
+When calling the lower-level `cnfont.subsetter.load_font()` API, close the
+returned font (or use it as a context manager). Compressed-font inputs can be
+loaded and subset again; coverage reports always describe the current input
+font, so glyphs removed by an earlier subset remain missing.

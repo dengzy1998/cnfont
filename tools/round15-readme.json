@@ -1,0 +1,5 @@
+{
+  "shell_usage_examples": 4,
+  "python_examples": 1,
+  "scope": "offline usage examples with generated local fixtures; project venv Python -m equivalent of console commands; installation/network and pytest blocks excluded"
+}

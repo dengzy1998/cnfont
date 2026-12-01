@@ -1,0 +1,57 @@
+{
+  "python": "3.12.3",
+  "results": [
+    {
+      "workload": "charset deduplication",
+      "size": 2000000,
+      "seconds": [
+        1.8861051680000287,
+        2.015314444000012,
+        1.7730315580000138
+      ],
+      "median_seconds": 1.8861051680000287,
+      "python_peak_bytes": 796,
+      "result_size": 8,
+      "profile": "         6000004 function calls in 6.311 seconds\n\n   Ordered by: cumulative time\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    6.311    6.311 benchmark.py:47(<lambda>)\n        1    3.633    3.633    6.311    6.311 charset.py:20(unique_characters)\n  2000000    1.237    0.000    1.237    0.000 {method 'setdefault' of 'dict' objects}\n  2000000    0.838    0.000    0.838    0.000 {built-in method unicodedata.category}\n  2000000    0.603    0.000    0.603    0.000 {built-in method builtins.isinstance}\n        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}\n        1    0.000    0.000    0.000    0.000 {method 'join' of 'str' objects}\n\n\n"
+    },
+    {
+      "workload": "charset deduplication",
+      "size": 4000000,
+      "seconds": [
+        2.9907683119999433,
+        3.0113943149999614,
+        4.470978991999914
+      ],
+      "median_seconds": 3.0113943149999614,
+      "python_peak_bytes": 796,
+      "result_size": 8,
+      "profile": "         12000004 function calls in 15.498 seconds\n\n   Ordered by: cumulative time\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000   15.498   15.498 benchmark.py:47(<lambda>)\n        1    9.194    9.194   15.498   15.498 charset.py:20(unique_characters)\n  4000000    2.823    0.000    2.823    0.000 {method 'setdefault' of 'dict' objects}\n  4000000    1.866    0.000    1.866    0.000 {built-in method builtins.isinstance}\n  4000000    1.615    0.000    1.615    0.000 {built-in method unicodedata.category}\n        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}\n        1    0.000    0.000    0.000    0.000 {method 'join' of 'str' objects}\n\n\n"
+    },
+    {
+      "workload": "HTML collection",
+      "size": 10000,
+      "seconds": [
+        0.401745650999942,
+        0.3135350830000334,
+        0.30016229499995006
+      ],
+      "median_seconds": 0.3135350830000334,
+      "python_peak_bytes": 1366632,
+      "result_size": 7,
+      "profile": "         660167 function calls in 1.089 seconds\n\n   Ordered by: cumulative time\n   List reduced from 89 to 8 due to restriction <8>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    1.089    1.089 benchmark.py:52(<lambda>)\n        1    0.000    0.000    1.089    1.089 charset.py:96(collect_files)\n        1    0.000    0.000    0.874    0.874 charset.py:48(strip_html)\n        1    0.000    0.000    0.873    0.873 parser.py:146(feed)\n        2    0.309    0.154    0.873    0.437 parser.py:223(goahead)\n    10000    0.168    0.000    0.273    0.000 parser.py:436(parse_starttag)\n        1    0.111    0.111    0.215    0.215 charset.py:20(unique_characters)\n    80000    0.105    0.000    0.105    0.000 {method 'match' of 're.Pattern' objects}\n\n\n"
+    },
+    {
+      "workload": "HTML collection",
+      "size": 20000,
+      "seconds": [
+        1.206023817000073,
+        0.6920536789999687,
+        0.4829304359999469
+      ],
+      "median_seconds": 0.6920536789999687,
+      "python_peak_bytes": 2734416,
+      "result_size": 7,
+      "profile": "         1320183 function calls in 1.732 seconds\n\n   Ordered by: cumulative time\n   List reduced from 89 to 8 due to restriction <8>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    1.732    1.732 benchmark.py:52(<lambda>)\n        1    0.000    0.000    1.732    1.732 charset.py:96(collect_files)\n        1    0.000    0.000    1.339    1.339 charset.py:48(strip_html)\n        1    0.000    0.000    1.338    1.338 parser.py:146(feed)\n        2    0.305    0.153    1.338    0.669 parser.py:223(goahead)\n        1    0.269    0.269    0.380    0.380 charset.py:20(unique_characters)\n    20000    0.183    0.000    0.345    0.000 parser.py:436(parse_starttag)\n    20000    0.224    0.000    0.341    0.000 parser.py:496(parse_endtag)\n\n\n"
+    }
+  ]
+}

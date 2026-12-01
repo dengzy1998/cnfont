@@ -1,0 +1,8 @@
+{
+  "cases": 1800,
+  "unexpected_exceptions": [],
+  "seed_base": "0xc15000",
+  "mutation": "For seed in range(1800), random.Random(0xC15000 + seed); replace 1 + seed % 8 random bytes in a fresh copy of the synthetic conftest.build_font TTF; load_font then close, allowing only CnfontError as rejection.",
+  "fixture": "cnfont/tests/conftest.py::build_font; no downloaded fonts",
+  "limits": "Synthetic font only; does not prove semantic validation of all OpenType tables or real-world CJK font performance."
+}

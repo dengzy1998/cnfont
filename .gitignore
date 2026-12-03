@@ -19,3 +19,6 @@ htmlcov/
 .ruff_cache/
 .DS_Store
 out/
+.round17-tmp/
+
+.round18-tmp/

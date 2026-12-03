@@ -1,0 +1,5 @@
+{
+  "shell_usage_examples": 4,
+  "python_examples": 1,
+  "scope": "Offline source checkout, synthetic font and local text only; installs, pytest and preset regeneration excluded"
+}

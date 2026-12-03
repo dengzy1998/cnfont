@@ -1,0 +1,6 @@
+{
+  "probe": "Font dependency input no-follow boundary",
+  "baseline": "follows font symlink",
+  "fixed": "rejects explicit symlink; O_NOFOLLOW race regression is in full suite",
+  "reproduced": true
+}

@@ -123,10 +123,13 @@ def load_font(path: PathLike, font_index: int = 0) -> TTFont:
     if isinstance(font_index, bool) or not isinstance(font_index, int) or font_index < 0:
         raise CnfontError("font index must be a nonnegative integer")
     source = Path(path)
+    if source.is_symlink():
+        raise CnfontError(f"font symlinks are not supported: {source}")
     if not source.is_file():
         raise CnfontError(f"font file does not exist or is not a file: {source}")
     try:
-        fd = os.open(source, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
+        fd = os.open(source, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0)
+                     | getattr(os, "O_NOFOLLOW", 0))
         with os.fdopen(fd, "rb") as stream:
             info = os.fstat(stream.fileno())
             if not stat.S_ISREG(info.st_mode):

@@ -56,3 +56,27 @@ README/API behavior, dependency evidence, profiles and large-input benchmarks.
 - Commit gates: all three suites green, clean candidate-tree/history secret scan
   and whitespace checks. One push attempt per existing origin; actual outcomes
   recorded in the session handoff. No deployments, submissions or installs.
+
+## 2026-12-03 — round 17, item 326, resume #3
+
+- Reused the saved review, tests and successful prior runs; left item 299 untouched.
+- Fixed font input symlink following: reject an explicit symlink and include O_NOFOLLOW when opening the snapshot where supported. The original loader follows a symlink; the fixed loader rejects it. A deterministic stat/open replacement regression verifies that a swapped symlink is rejected before fontTools parses it. The final-component guard does not protect against replacement of ancestor directories; use trusted parent paths.
+- Full suite: **12,196 → 20,697 passed (+69.70%)**; 8,501 new round-17 cases.
+- The actual checkout baseline is 12,196, from round 15. The separately validated round-16 proposal (15,856 tests) remains under bisub/round16-handoff and is NOT applied here (item 299). Final coverage also exceeds that reported reference by 30.53%.
+- README usage checks, public API comparison, installed RECORD verification and
+  `pip check` pass. Final candidate/history credential scan is recorded in
+  `tools/round17-secret-scan.json`; audit limits and validation provenance are in
+  [REVIEW-ROUND17.md](REVIEW-ROUND17.md).
+- No commits or public pushes; preserve bisub's separately gated round-16 prerequisites.
+
+## 2026-12-03 — round 18, item 338
+
+- Independent full suites: **20,697 → 26,997 passed (+30.44%)**,
+  adding 6,300 deterministic composition/resource/fault cases.
+- No new production defect reproduced; production and inherited test hashes
+  match the initial working-tree snapshot. Round-16 gate/handoff untouched.
+- Fresh API/dependency integrity checks, `pip check`, large-input profiles and
+  offline README examples accompany [REVIEW-ROUND18.md](REVIEW-ROUND18.md).
+- Exact run summaries and hashes: `tools/round18-validation.json`; full logs:
+  `tools/round18-baseline.log` and `tools/round18-full.log`.
+- Publication outcome is recorded in the review; nothing deployed/submitted.

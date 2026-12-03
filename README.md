@@ -209,10 +209,12 @@ The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 12196 cases -->
+<!-- TESTS: 26997 cases -->
 
-Round 15: **12,196 tests**, adding 2,900 cases to the 9,296-test
-round-14 baseline (**+31.20%**).
+Round 18: **26,997 tests**, adding 6,300 cases to the independently
+verified 20,697-test round-17 baseline (**+30.44%**). See
+[the review](REVIEW-ROUND18.md) for CLI composition, resource-boundary and
+publication-failure coverage, validation logs and inherited checkout details.
 
 From a checkout, install dependencies and run the full suite:
 
@@ -258,6 +260,10 @@ Traversal retains sorted-path order and is limited to 10,000 entries, 64 nested
 directories, 16 MiB per text file, and 64 MiB of decoded UTF-8 text in total.
 Named pipes and devices are rejected. Unicode controls and unpaired surrogates
 are excluded from the charset.
+
+Font input symlinks are rejected. Where supported, the snapshot open uses
+`O_NOFOLLOW` to reject a final-component symlink swapped in after the path check.
+Ancestor directories must remain trusted.
 
 Fonts are read in bounded 64 KiB chunks into a snapshot (128 MiB maximum) before validation
 and parsing. Compressed font directories are checked against a 256 MiB expanded

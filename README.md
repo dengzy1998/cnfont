@@ -209,19 +209,19 @@ The report's original size describes the snapshot actually loaded.
 
 ## Testing
 
-<!-- TESTS: 35096 cases -->
+<!-- TESTS: 45625 cases -->
 
-Round 19: **35,096 tests**, adding 8,099 seeded Unicode, malformed HTML/font,
-directory-ordering, CSS, and character-filter cases to round 18 (**+30.00%**).
-The review also raises the build-system floor to patched setuptools releases;
-see [REVIEW-ROUND19.md](REVIEW-ROUND19.md) for advisory scope and limitations.
+Round 20: **45,625 tests**, adding 10,529 deterministic malformed-input,
+Unicode and contract cases to the 35,096-case round-19 baseline
+(**+30.00%**). See [REVIEW-ROUND20.md](REVIEW-ROUND20.md) for the
+coverage, supply-chain review and validation limits.
 
 From a checkout, install dependencies and run the full suite:
 
 ```sh
 python -m pip install -e '.[test]'
-mkdir -p .pytest-tmp/round19
-python -m pytest -q --basetemp="$PWD/.pytest-tmp/round19/full"
+mkdir -p .pytest-tmp/round20
+python -m pytest -q --basetemp="$PWD/.pytest-tmp/round20/full"
 ```
 
 `tests/conftest.py` adds `src` to `sys.path`, so installing cnfont itself is

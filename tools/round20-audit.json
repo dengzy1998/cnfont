@@ -1,0 +1,233 @@
+{
+  "baseline_commit": "c0693149b03264960f05d8e0380025bbc8fcb855",
+  "python": "3.12.3",
+  "api_before": {
+    "src/cnfont/__init__.py": {},
+    "src/cnfont/__main__.py": {},
+    "src/cnfont/charset.py": {
+      "unique_characters": "arguments(posonlyargs=[], args=[arg(arg='text', annotation=Subscript(value=Name(id='Iterable', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())",
+      "strip_html": "arguments(posonlyargs=[], args=[arg(arg='text', annotation=Name(id='str', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())",
+      "read_text": "arguments(posonlyargs=[], args=[arg(arg='path', annotation=Name(id='PathLike', ctx=Load())), arg(arg='limit', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[arg(arg='_dir_fd')], kw_defaults=[Constant(value=None)], defaults=[Name(id='MAX_TEXT_BYTES', ctx=Load())]):Name(id='str', ctx=Load())",
+      "collect_files": "arguments(posonlyargs=[], args=[arg(arg='paths', annotation=Subscript(value=Name(id='Iterable', ctx=Load()), slice=Name(id='PathLike', ctx=Load()), ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())"
+    },
+    "src/cnfont/cli.py": {
+      "build_parser": "arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]):Attribute(value=Name(id='argparse', ctx=Load()), attr='ArgumentParser', ctx=Load())",
+      "main": "arguments(posonlyargs=[], args=[arg(arg='argv', annotation=Subscript(value=Name(id='Optional', ctx=Load()), slice=Subscript(value=Name(id='Sequence', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load()), ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None)]):Name(id='int', ctx=Load())"
+    },
+    "src/cnfont/errors.py": {
+      "CnfontError": [
+        "Name(id='Exception', ctx=Load())"
+      ]
+    },
+    "src/cnfont/presets.py": {
+      "load_preset": "arguments(posonlyargs=[], args=[arg(arg='name', annotation=Name(id='str', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())"
+    },
+    "src/cnfont/report.py": {
+      "reduction_percent": "arguments(posonlyargs=[], args=[arg(arg='original_size', annotation=Name(id='int', ctx=Load())), arg(arg='subset_size', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='float', ctx=Load())",
+      "describe_missing": "arguments(posonlyargs=[], args=[arg(arg='characters', annotation=Name(id='str', ctx=Load())), arg(arg='limit', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=20)]):Name(id='str', ctx=Load())",
+      "SubsetReport": [],
+      "SubsetReport.original_size": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.subset_size": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.total_glyphs": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.kept_glyphs": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.requested": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.present": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.missing": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.family": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.font_path": [
+        "Name(id='Path', ctx=Load())",
+        null
+      ],
+      "SubsetReport.css_path": [
+        "Name(id='Path', ctx=Load())",
+        null
+      ],
+      "SubsetReport.percent_saved": "arguments(posonlyargs=[], args=[arg(arg='self')], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='float', ctx=Load())",
+      "SubsetReport.render": "arguments(posonlyargs=[], args=[arg(arg='self')], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())"
+    },
+    "src/cnfont/subsetter.py": {
+      "load_font": "arguments(posonlyargs=[], args=[arg(arg='path', annotation=Name(id='PathLike', ctx=Load())), arg(arg='font_index', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=0)]):Name(id='TTFont', ctx=Load())",
+      "font_family": "arguments(posonlyargs=[], args=[arg(arg='font', annotation=Name(id='TTFont', ctx=Load())), arg(arg='fallback', annotation=Name(id='str', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())",
+      "make_css": "arguments(posonlyargs=[], args=[arg(arg='family', annotation=Name(id='str', ctx=Load())), arg(arg='filename', annotation=Name(id='str', ctx=Load())), arg(arg='output_format', annotation=Name(id='str', ctx=Load())), arg(arg='is_cff', annotation=Name(id='bool', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=False)]):Name(id='str', ctx=Load())",
+      "subset_font": "arguments(posonlyargs=[], args=[arg(arg='font_path', annotation=Name(id='PathLike', ctx=Load())), arg(arg='characters', annotation=Subscript(value=Name(id='Iterable', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load())), arg(arg='output_dir', annotation=Name(id='PathLike', ctx=Load()))], kwonlyargs=[arg(arg='output_format', annotation=Name(id='str', ctx=Load())), arg(arg='font_index', annotation=Name(id='int', ctx=Load())), arg(arg='css_name', annotation=Subscript(value=Name(id='Optional', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load())), arg(arg='output_name', annotation=Subscript(value=Name(id='Optional', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load())), arg(arg='fail_on_missing', annotation=Name(id='bool', ctx=Load()))], kw_defaults=[Constant(value='woff2'), Constant(value=0), Constant(value=None), Constant(value=None), Constant(value=False)], defaults=[]):Name(id='SubsetReport', ctx=Load())"
+    }
+  },
+  "api_after": {
+    "src/cnfont/__init__.py": {},
+    "src/cnfont/__main__.py": {},
+    "src/cnfont/charset.py": {
+      "unique_characters": "arguments(posonlyargs=[], args=[arg(arg='text', annotation=Subscript(value=Name(id='Iterable', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())",
+      "strip_html": "arguments(posonlyargs=[], args=[arg(arg='text', annotation=Name(id='str', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())",
+      "read_text": "arguments(posonlyargs=[], args=[arg(arg='path', annotation=Name(id='PathLike', ctx=Load())), arg(arg='limit', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[arg(arg='_dir_fd')], kw_defaults=[Constant(value=None)], defaults=[Name(id='MAX_TEXT_BYTES', ctx=Load())]):Name(id='str', ctx=Load())",
+      "collect_files": "arguments(posonlyargs=[], args=[arg(arg='paths', annotation=Subscript(value=Name(id='Iterable', ctx=Load()), slice=Name(id='PathLike', ctx=Load()), ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())"
+    },
+    "src/cnfont/cli.py": {
+      "build_parser": "arguments(posonlyargs=[], args=[], kwonlyargs=[], kw_defaults=[], defaults=[]):Attribute(value=Name(id='argparse', ctx=Load()), attr='ArgumentParser', ctx=Load())",
+      "main": "arguments(posonlyargs=[], args=[arg(arg='argv', annotation=Subscript(value=Name(id='Optional', ctx=Load()), slice=Subscript(value=Name(id='Sequence', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load()), ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=None)]):Name(id='int', ctx=Load())"
+    },
+    "src/cnfont/errors.py": {
+      "CnfontError": [
+        "Name(id='Exception', ctx=Load())"
+      ]
+    },
+    "src/cnfont/presets.py": {
+      "load_preset": "arguments(posonlyargs=[], args=[arg(arg='name', annotation=Name(id='str', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())"
+    },
+    "src/cnfont/report.py": {
+      "reduction_percent": "arguments(posonlyargs=[], args=[arg(arg='original_size', annotation=Name(id='int', ctx=Load())), arg(arg='subset_size', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='float', ctx=Load())",
+      "describe_missing": "arguments(posonlyargs=[], args=[arg(arg='characters', annotation=Name(id='str', ctx=Load())), arg(arg='limit', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=20)]):Name(id='str', ctx=Load())",
+      "SubsetReport": [],
+      "SubsetReport.original_size": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.subset_size": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.total_glyphs": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.kept_glyphs": [
+        "Name(id='int', ctx=Load())",
+        null
+      ],
+      "SubsetReport.requested": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.present": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.missing": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.family": [
+        "Name(id='str', ctx=Load())",
+        null
+      ],
+      "SubsetReport.font_path": [
+        "Name(id='Path', ctx=Load())",
+        null
+      ],
+      "SubsetReport.css_path": [
+        "Name(id='Path', ctx=Load())",
+        null
+      ],
+      "SubsetReport.percent_saved": "arguments(posonlyargs=[], args=[arg(arg='self')], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='float', ctx=Load())",
+      "SubsetReport.render": "arguments(posonlyargs=[], args=[arg(arg='self')], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())"
+    },
+    "src/cnfont/subsetter.py": {
+      "load_font": "arguments(posonlyargs=[], args=[arg(arg='path', annotation=Name(id='PathLike', ctx=Load())), arg(arg='font_index', annotation=Name(id='int', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=0)]):Name(id='TTFont', ctx=Load())",
+      "font_family": "arguments(posonlyargs=[], args=[arg(arg='font', annotation=Name(id='TTFont', ctx=Load())), arg(arg='fallback', annotation=Name(id='str', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[]):Name(id='str', ctx=Load())",
+      "make_css": "arguments(posonlyargs=[], args=[arg(arg='family', annotation=Name(id='str', ctx=Load())), arg(arg='filename', annotation=Name(id='str', ctx=Load())), arg(arg='output_format', annotation=Name(id='str', ctx=Load())), arg(arg='is_cff', annotation=Name(id='bool', ctx=Load()))], kwonlyargs=[], kw_defaults=[], defaults=[Constant(value=False)]):Name(id='str', ctx=Load())",
+      "subset_font": "arguments(posonlyargs=[], args=[arg(arg='font_path', annotation=Name(id='PathLike', ctx=Load())), arg(arg='characters', annotation=Subscript(value=Name(id='Iterable', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load())), arg(arg='output_dir', annotation=Name(id='PathLike', ctx=Load()))], kwonlyargs=[arg(arg='output_format', annotation=Name(id='str', ctx=Load())), arg(arg='font_index', annotation=Name(id='int', ctx=Load())), arg(arg='css_name', annotation=Subscript(value=Name(id='Optional', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load())), arg(arg='output_name', annotation=Subscript(value=Name(id='Optional', ctx=Load()), slice=Name(id='str', ctx=Load()), ctx=Load())), arg(arg='fail_on_missing', annotation=Name(id='bool', ctx=Load()))], kw_defaults=[Constant(value='woff2'), Constant(value=0), Constant(value=None), Constant(value=None), Constant(value=False)], defaults=[]):Name(id='SubsetReport', ctx=Load())"
+    }
+  },
+  "signatures_and_dataclass_fields_unchanged": true,
+  "requirements": [
+    {
+      "requirement": "fonttools[woff]>=4.60.2",
+      "installed": "4.69.1",
+      "satisfies": true
+    },
+    {
+      "requirement": "brotli>=1.2.1",
+      "installed": "1.2.1",
+      "satisfies": true
+    }
+  ],
+  "build_system": {
+    "requires": [
+      "setuptools>=84.1.0; python_version >= '3.10'",
+      "setuptools>=82.0.1; python_version < '3.10'"
+    ],
+    "build-backend": "setuptools.build_meta"
+  },
+  "installed": {
+    "pytest": {
+      "version": "9.2.0",
+      "record_hashes_verified": 91,
+      "missing": [],
+      "mismatched": [],
+      "unhashed": 83,
+      "direct_url_present": false,
+      "editable": false
+    },
+    "fonttools": {
+      "version": "4.69.1",
+      "record_hashes_verified": 384,
+      "missing": [],
+      "mismatched": [],
+      "unhashed": 361,
+      "direct_url_present": false,
+      "editable": false
+    },
+    "Brotli": {
+      "version": "1.2.1",
+      "record_hashes_verified": 8,
+      "missing": [],
+      "mismatched": [],
+      "unhashed": 2,
+      "direct_url_present": false,
+      "editable": false
+    },
+    "Markdown": {
+      "version": "3.11.4",
+      "record_hashes_verified": 40,
+      "missing": [],
+      "mismatched": [],
+      "unhashed": 34,
+      "direct_url_present": false,
+      "editable": false
+    },
+    "opencc-python-reimplemented": {
+      "version": "0.1.7",
+      "record_hashes_verified": 35,
+      "missing": [],
+      "mismatched": [],
+      "unhashed": 4,
+      "direct_url_present": false,
+      "editable": false
+    }
+  },
+  "pip_check": {
+    "exit_code": 0,
+    "output": "No broken requirements found."
+  },
+  "supply_chain": {
+    "runtime_dynamic_downloads": false,
+    "user_selected_extensions": false,
+    "dependency_declarations_changed": false,
+    "build_backend": "setuptools.build_meta",
+    "policy": "No dependency installs, remote font/assets, plugin loading or shell execution introduced. Dependency floors use PyPI package names; no VCS/direct URL dependencies or lockfile hashes are declared."
+  },
+  "scope": "Offline installed environment: RECORD integrity is relative to local metadata, not independent provenance. No upstream advisory freshness, wheel signature verification, minimum-version matrix or isolated build."
+}

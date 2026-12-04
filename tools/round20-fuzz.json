@@ -1,0 +1,10 @@
+{
+  "seed": 20,
+  "inputs": 20000,
+  "readers": [
+    "cnfont.charset.strip_html"
+  ],
+  "expected_rejections": 0,
+  "unexpected_exceptions": 0,
+  "script_sha256": "0f1620c4a5a4d54f153338e0eca287cf24295cd80c561414466afb4d07ad7ddc"
+}

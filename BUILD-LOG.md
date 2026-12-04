@@ -92,3 +92,16 @@ README/API behavior, dependency evidence, profiles and large-input benchmarks.
   [REVIEW-ROUND19.md](REVIEW-ROUND19.md).
 - README now documents the current full-suite count and project-local
   `.pytest-tmp/round19` basetemp.
+
+## 2026-12-04 — round 20
+
+- Fresh-lens review: Full-range Unicode scalar/chunk invariance, HTML entities and malformed markup, bounded zlib validation, portable filename rejection, CSS URL round trips and corrupted sfnt directories.
+- No new production defect reproduced; added 10,529 cases, for a target full
+  suite of **45,625** (+30.00%). Actual results are recorded in
+  `tools/round20-validation.json` and [REVIEW-ROUND20.md](REVIEW-ROUND20.md).
+- Rechecked installed package consistency/integrity and targeted official OSV
+  advisories; direct OSV query-batch access was blocked. Existing Python 3.9
+  build-backend advisory and lack of artifact pinning remain disclosed.
+- Final scans, isolated bisub candidate checks and publication outcomes are
+  recorded separately; item 299 remains untouched.
+- Verified full working-tree result: **45625 passed in 583.48s (0:09:43)**, exit status 0.

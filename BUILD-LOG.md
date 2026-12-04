@@ -80,3 +80,15 @@ README/API behavior, dependency evidence, profiles and large-input benchmarks.
 - Exact run summaries and hashes: `tools/round18-validation.json`; full logs:
   `tools/round18-baseline.log` and `tools/round18-full.log`.
 - Publication outcome is recorded in the review; nothing deployed/submitted.
+
+## 2026-12-03 — round 19
+
+- Fresh malformed-font, malformed-HTML, Unicode, path-order, entity, and CSS
+  probes reproduced no new runtime defect; 8,099 cases added.
+- Full suite: **26,997 → 35,096 passed** (+30.00%), no failures/errors/skips.
+- Raised the setuptools build floor with Python-version markers. Existing
+  fontTools 4.60.2 and Brotli 1.2.1 floors already cover the reviewed advisory
+  fixes. The Python 3.9/macOS setuptools release gap is disclosed in
+  [REVIEW-ROUND19.md](REVIEW-ROUND19.md).
+- README now documents the current full-suite count and project-local
+  `.pytest-tmp/round19` basetemp.
